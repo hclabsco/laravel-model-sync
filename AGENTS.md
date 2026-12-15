@@ -22,8 +22,10 @@ Without the variable the database tests skip locally and fail in CI.
   or a golden file written by hand, never from running the tool.
 - A new drift rule starts as a vector in `conformance/vectors/`; every
   language port must pass all vectors.
-- Naming must use the framework's exported functions (`db.TableName`,
-  `db.ColumnName`, `db.Fields`), never a copy of their logic.
+- Names come from the framework's exported `db.TableName` and
+  `db.ColumnName`. The loader reads source, so it mirrors the `db.Fields`
+  rules; `load/fields_oracle_test.go` runs the real `db.Fields` on the same
+  structs and must stay green. Add a struct there for each new rule.
 - `internal/cli/testdata/skeleton` is a fresh Laravel Go app. Refresh it from
   a new `laravel new --go` app; keep out `node_modules`, `.env`, binaries.
 - The daily CI run moves to the newest `go.laravel.com`; a red run there means
