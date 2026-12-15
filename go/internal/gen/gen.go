@@ -31,7 +31,7 @@ type goType struct {
 var types = map[string]goType{
 	"smallint": {"int64", ""}, "integer": {"int64", ""}, "bigint": {"int64", ""},
 	"text": {"string", ""}, "character varying": {"string", ""}, "character": {"string", ""},
-	"citext": {"string", ""}, "USER-DEFINED": {"string", ""},
+	"USER-DEFINED": {"string", ""}, "macaddr": {"string", ""}, "cidr": {"string", ""},
 	"time without time zone": {"string", ""}, "time with time zone": {"string", ""},
 	"boolean": {"bool", ""},
 	"real":    {"float64", ""}, "double precision": {"float64", ""},
@@ -41,7 +41,8 @@ var types = map[string]goType{
 	"inet":  {"netip.Addr", "net/netip"},
 	"bytea": {"[]byte", ""},
 	"uuid":  {"uuid.UUID", "uuid"},
-	"json":  {"db.JSON[map[string]any]", "go.laravel.com/db"}, "jsonb": {"db.JSON[map[string]any]", "go.laravel.com/db"},
+	// db.JSON[any] reads both a JSON object and a JSON array.
+	"json": {"db.JSON[any]", "go.laravel.com/db"}, "jsonb": {"db.JSON[any]", "go.laravel.com/db"},
 }
 
 // FieldFor returns the field for column c, or false when the column's type has
@@ -70,12 +71,18 @@ func FieldFor(c compare.Column) (Field, bool) {
 		dbTag = append(dbTag, "default")
 	}
 	tag := `json:"` + c.Name + `"`
+	if hiddenFromJSON[c.Name] {
+		tag = `json:"-"`
+	}
 	if len(dbTag) > 0 {
 		tag += ` db:"` + strings.Join(dbTag, ",") + `"`
 	}
 
 	return Field{Name: name, Type: typ, Tag: tag, Import: t.imp}, true
 }
+
+// hiddenFromJSON are columns the skeleton's User keeps out of JSON responses.
+var hiddenFromJSON = map[string]bool{"password": true, "remember_token": true}
 
 // initialisms are the words Go writes in capitals (Go Code Review Comments).
 var initialisms = map[string]bool{

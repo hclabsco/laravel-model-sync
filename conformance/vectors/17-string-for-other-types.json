@@ -1,0 +1,107 @@
+{
+  "description": "Column types with no dedicated Go type in the framework (arrays, interval, money, tsvector, macaddr, cidr) read into string, so a string field is not a mismatch.",
+  "models": [
+    {
+      "name": "Profile",
+      "table": "profiles",
+      "fields": [
+        {
+          "name": "ID",
+          "column": "id",
+          "type": "int",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "Tags",
+          "column": "tags",
+          "type": "string",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "Span",
+          "column": "span",
+          "type": "string",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "Fee",
+          "column": "fee",
+          "type": "string",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "Search",
+          "column": "search",
+          "type": "string",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "Mac",
+          "column": "mac",
+          "type": "string",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "Net",
+          "column": "net",
+          "type": "string",
+          "pointer": false,
+          "default": false
+        }
+      ]
+    }
+  ],
+  "tables": {
+    "profiles": [
+      {
+        "name": "id",
+        "data_type": "bigint",
+        "nullable": false,
+        "has_default": true
+      },
+      {
+        "name": "tags",
+        "data_type": "ARRAY",
+        "nullable": false,
+        "has_default": false
+      },
+      {
+        "name": "span",
+        "data_type": "interval",
+        "nullable": false,
+        "has_default": false
+      },
+      {
+        "name": "fee",
+        "data_type": "money",
+        "nullable": false,
+        "has_default": false
+      },
+      {
+        "name": "search",
+        "data_type": "tsvector",
+        "nullable": false,
+        "has_default": false
+      },
+      {
+        "name": "mac",
+        "data_type": "macaddr",
+        "nullable": false,
+        "has_default": false
+      },
+      {
+        "name": "net",
+        "data_type": "cidr",
+        "nullable": false,
+        "has_default": false
+      }
+    ]
+  },
+  "want": []
+}

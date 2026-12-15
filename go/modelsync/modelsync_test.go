@@ -9,18 +9,35 @@ import (
 	"github.com/hclabsco/laravel-model-sync/go/internal/testapp"
 )
 
-// install adds this module to the application and lists the package in
-// bootstrap/app.go, the two steps in Laravel Go's packages.md.
+// install follows the README: it runs the README's `go get` line for the
+// package, then lists the package in bootstrap/app.go. The module resolves to
+// this checkout through a replace directive.
 func install(t *testing.T) func(dir string) {
+	readme, err := os.ReadFile(filepath.Join("..", "..", "README.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var get []string
+	for line := range strings.Lines(string(readme)) {
+		fields := strings.Fields(line)
+		if len(fields) == 3 && fields[0] == "go" && fields[1] == "get" && strings.HasPrefix(fields[2], module) {
+			get = fields
+			break
+		}
+	}
+	if get == nil {
+		t.Fatal("README has no `go get " + module + "...` line")
+	}
+
 	return func(dir string) {
 		t.Helper()
 		root, err := filepath.Abs("..")
 		if err != nil {
 			t.Fatal(err)
 		}
-		const module = "github.com/hclabsco/laravel-model-sync/go"
 		for _, args := range [][]string{
-			{"go", "mod", "edit", "-require", module + "@v0.0.0", "-replace", module + "=" + root},
+			{"go", "mod", "edit", "-replace", module + "=" + root},
+			get,
 		} {
 			if out, err := testapp.Command(dir, "", args[0], args[1:]...).CombinedOutput(); err != nil {
 				t.Fatalf("%v: %v\n%s", args, err, out)
@@ -37,12 +54,10 @@ func install(t *testing.T) func(dir string) {
 		if err := os.WriteFile(path, []byte(s), 0o644); err != nil {
 			t.Fatal(err)
 		}
-
-		if out, err := testapp.Command(dir, "", "go", "mod", "tidy").CombinedOutput(); err != nil {
-			t.Fatalf("go mod tidy: %v\n%s", err, out)
-		}
 	}
 }
+
+const module = "github.com/hclabsco/laravel-model-sync/go"
 
 func newApp(t *testing.T) testapp.App {
 	return testapp.New(t, filepath.Join("..", "internal", "cli", "testdata", "skeleton"), "package", install(t))

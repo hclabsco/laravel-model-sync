@@ -43,22 +43,38 @@ func NewModel(pkg, table string, columns []compare.Column) (name string, src []b
 	return name, src, skipped, err
 }
 
-// AddFields inserts fields for columns at the end of struct model in the file
-// at path, adds the imports they need, and leaves the rest of the file as it
-// was. It returns the names of the fields it added.
-func AddFields(path, model string, columns []compare.Column) (added []string, skipped []compare.Column, err error) {
-	fields, skipped := fieldsFor(columns)
-	if len(fields) == 0 {
-		return nil, skipped, nil
-	}
+// Taken is a column whose field name the struct already uses, for example
+// for a db:"-" field or a relationship.
+type Taken struct {
+	Column compare.Column
+	Field  string
+}
 
+// AddFields inserts fields for columns at the end of struct model in the file
+// at path, adds the imports they need, and formats the file with gofmt. It
+// returns the names of the fields it added, the columns with no Go type, and
+// the columns whose field name the struct already uses.
+func AddFields(path, model string, columns []compare.Column) (added []string, skipped []compare.Column, taken []Taken, err error) {
 	src, err := os.ReadFile(path)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
-	end, err := structEnd(src, model)
+	end, existing, err := structEnd(src, model)
 	if err != nil {
-		return nil, nil, fmt.Errorf("%s: %w", path, err)
+		return nil, nil, nil, fmt.Errorf("%s: %w", path, err)
+	}
+
+	all, skipped := fieldsFor(columns)
+	var fields []Field
+	for i, f := range all {
+		if existing[f.Name] {
+			taken = append(taken, Taken{Column: columnFor(columns, all[i]), Field: f.Name})
+			continue
+		}
+		fields = append(fields, f)
+	}
+	if len(fields) == 0 {
+		return nil, skipped, taken, nil
 	}
 
 	var insert strings.Builder
@@ -70,19 +86,30 @@ func AddFields(path, model string, columns []compare.Column) (added []string, sk
 
 	out, err = withImports(out, imports(fields))
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
 
-	return added, skipped, os.WriteFile(path, out, 0o644)
+	return added, skipped, taken, os.WriteFile(path, out, 0o644)
+}
+
+// columnFor returns the column a field was made for.
+func columnFor(columns []compare.Column, f Field) compare.Column {
+	for _, c := range columns {
+		if GoName(c.Name) == f.Name {
+			return c
+		}
+	}
+
+	return compare.Column{}
 }
 
 // structEnd returns the offset of the closing brace of struct name, at the
-// start of its line.
-func structEnd(src []byte, name string) (int, error) {
+// start of its line, and the names of the struct's fields.
+func structEnd(src []byte, name string) (int, map[string]bool, error) {
 	fset := token.NewFileSet()
 	file, err := parser.ParseFile(fset, "", src, parser.ParseComments)
 	if err != nil {
-		return 0, err
+		return 0, nil, err
 	}
 	var st *ast.StructType
 	ast.Inspect(file, func(n ast.Node) bool {
@@ -93,11 +120,36 @@ func structEnd(src []byte, name string) (int, error) {
 		return st == nil
 	})
 	if st == nil {
-		return 0, fmt.Errorf("no struct %s", name)
+		return 0, nil, fmt.Errorf("no struct %s", name)
+	}
+	names := map[string]bool{}
+	for _, f := range st.Fields.List {
+		for _, n := range f.Names {
+			names[n.Name] = true
+		}
+		if len(f.Names) == 0 {
+			names[embeddedName(f.Type)] = true
+		}
 	}
 	end := fset.Position(st.Fields.Closing).Offset
 
-	return bytes.LastIndexByte(src[:end], '\n') + 1, nil
+	return bytes.LastIndexByte(src[:end], '\n') + 1, names, nil
+}
+
+// embeddedName returns the field name of an embedded type: its type name.
+func embeddedName(t ast.Expr) string {
+	switch t := t.(type) {
+	case *ast.StarExpr:
+		return embeddedName(t.X)
+	case *ast.SelectorExpr:
+		return t.Sel.Name
+	case *ast.Ident:
+		return t.Name
+	case *ast.IndexExpr:
+		return embeddedName(t.X)
+	}
+
+	return ""
 }
 
 func withImports(src []byte, paths []string) ([]byte, error) {

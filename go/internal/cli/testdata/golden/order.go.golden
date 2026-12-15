@@ -11,20 +11,21 @@ import (
 )
 
 type Order struct {
-	ID         int64                   `json:"id"`
-	ShopID     int64                   `json:"shop_id"`
-	ExternalID string                  `json:"external_id"`
-	Status     string                  `json:"status" db:",default"`
-	Total      numeric.Decimal         `json:"total"`
-	Currency   string                  `json:"currency"`
-	BuyerNote  *string                 `json:"buyer_note"`
-	PaidAt     *time.Time              `json:"paid_at"`
-	Raw        db.JSON[map[string]any] `json:"raw"`
-	APIURL     *string                 `json:"api_url" db:"api_url"`
-	PublicID   uuid.UUID               `json:"public_id" db:",default"`
-	ShipOn     *date.Date              `json:"ship_on"`
-	BuyerIP    *netip.Addr             `json:"buyer_ip"`
-	PickupAt   *string                 `json:"pickup_at"`
-	CreatedAt  time.Time               `json:"created_at"`
-	UpdatedAt  time.Time               `json:"updated_at"`
+	ID         int64           `json:"id"`
+	ShopID     int64           `json:"shop_id"`
+	ExternalID string          `json:"external_id"`
+	Status     string          `json:"status" db:",default"`
+	Total      numeric.Decimal `json:"total"`
+	Currency   string          `json:"currency"`
+	BuyerNote  *string         `json:"buyer_note"`
+	PaidAt     *time.Time      `json:"paid_at"`
+	Raw        db.JSON[any]    `json:"raw"`
+	APIURL     *string         `json:"api_url" db:"api_url"`
+	PublicID   uuid.UUID       `json:"public_id" db:",default"`
+	ShipOn     *date.Date      `json:"ship_on"`
+	BuyerIP    *netip.Addr     `json:"buyer_ip"`
+	PickupAt   *string         `json:"pickup_at"`
+	Attachment []byte          `json:"attachment"`
+	CreatedAt  time.Time       `json:"created_at"`
+	UpdatedAt  time.Time       `json:"updated_at"`
 }

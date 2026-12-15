@@ -23,6 +23,7 @@ const ordersTable = `create table orders (
 	ship_on date null,
 	buyer_ip inet null,
 	pickup_at time null,
+	attachment bytea null,
 	created_at timestamp null,
 	updated_at timestamp null
 )`
@@ -36,7 +37,7 @@ func TestSyncWritesAModelForANewTable(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("exit %d, want 0\n%s", code, out)
 	}
-	if !strings.Contains(out, "wrote models/order.go: Order with 16 fields for table orders") {
+	if !strings.Contains(out, "wrote models/order.go: Order with 17 fields for table orders") {
 		t.Errorf("output does not name the file, model and field count:\n%s", out)
 	}
 
@@ -113,5 +114,63 @@ func build(t *testing.T, dir string) {
 	cmd.Dir = dir
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("go build: %v\n%s", err, out)
+	}
+}
+
+func TestSyncSkipsAColumnWhoseFieldNameIsTaken(t *testing.T) {
+	t.Parallel()
+	a := newApp(t)
+	path := filepath.Join(a.dir, "models", "user.go")
+	src, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	withField := strings.Replace(string(src), "\tUpdatedAt       time.Time  `json:\"updated_at\"`\n",
+		"\tUpdatedAt       time.Time  `json:\"updated_at\"`\n\tNickname        string     `db:\"-\"`\n", 1)
+	if err := os.WriteFile(path, []byte(withField), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	a.exec(t, "alter table users add column nickname varchar null")
+
+	code, out := a.run("sync", "--dir", a.dir, "--table", "users")
+
+	if code != 0 || !strings.Contains(out, "column users.nickname needs field User.Nickname, which already exists: add it by hand") {
+		t.Errorf("exit %d, want 0 and the skipped column:\n%s", code, out)
+	}
+	build(t, a.dir)
+}
+
+func TestSyncLeavesNoCodeThatDoesNotCompile(t *testing.T) {
+	t.Parallel()
+	a := newApp(t)
+	// An enum type named like the table's model, as in models.md "Enum columns".
+	if err := os.WriteFile(filepath.Join(a.dir, "models", "plan_type.go"), []byte("package models\n\ntype Plan string\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	a.exec(t, "create table plans (id bigserial primary key, name text not null)")
+
+	code, out := a.run("sync", "--dir", a.dir, "--table", "plans")
+
+	if code != 2 || !strings.Contains(out, "does not compile") {
+		t.Errorf("exit %d, want 2 and a compile error:\n%s", code, out)
+	}
+	if _, err := os.Stat(filepath.Join(a.dir, "models", "plan.go")); err == nil {
+		t.Error("models/plan.go was left behind")
+	}
+	build(t, a.dir)
+}
+
+func TestSyncRefusesATableWithoutAnID(t *testing.T) {
+	t.Parallel()
+	a := newApp(t)
+	a.exec(t, "create table settings (key text not null, value text null)")
+
+	code, out := a.run("sync", "--dir", a.dir, "--table", "settings")
+
+	if code != 2 || !strings.Contains(out, "table settings has no id column") {
+		t.Errorf("exit %d, want 2 and the missing id:\n%s", code, out)
+	}
+	if _, err := os.Stat(filepath.Join(a.dir, "models", "setting.go")); err == nil {
+		t.Error("models/setting.go was written")
 	}
 }

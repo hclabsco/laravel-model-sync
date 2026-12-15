@@ -100,3 +100,19 @@ type Invoice struct {
 	CreatedAt  time.Time       `json:"created_at"`
 	UpdatedAt  time.Time       `json:"updated_at"`
 }
+
+type Role struct {
+	ID   int64  `json:"id"`
+	Name string `json:"name"`
+}
+
+type Membership struct {
+	Level string `json:"level" db:",default"`
+}
+
+// UserRole is the join-row type in Laravel Go's model-relationships.md: it
+// reads Role through the pivot table, so it is not a model of its own.
+type UserRole struct {
+	Role
+	Join Membership `json:"join" model:"join"`
+}

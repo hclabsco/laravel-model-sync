@@ -13,7 +13,7 @@ conformance vectors in `conformance/`.
 As a Laravel Go package, so `laravel list` shows the commands:
 
 ```sh
-go get github.com/hclabsco/laravel-model-sync/go
+go get github.com/hclabsco/laravel-model-sync/go/modelsync
 ```
 
 ```go
@@ -28,8 +28,9 @@ return laravel.Options{
 
 Then run `laravel modelsync:check` and `laravel modelsync:sync`.
 
-Or as a Go tool, with no change to the application's code. CI can run it
-without building the application:
+Or as a Go tool, with no change to the application's Go code (`go.mod` gets a
+`tool` line and may raise some `golang.org/x` versions). CI can run it without
+building the application:
 
 ```sh
 go get -tool github.com/hclabsco/laravel-model-sync/go/cmd/modelsync
@@ -54,6 +55,9 @@ models/user.go:11: warn: column users.phone has no field on User, so its value i
 ```
 
 Exit codes: `0` no errors (warnings allowed), `1` errors, `2` could not run.
+Through the package, a model file that does not compile stops the application
+itself from building, so `laravel modelsync:check` exits 1 there; the Go tool
+exits 2.
 `--json` prints the drifts as JSON. `--models ./models` sets the package.
 
 ## Sync
@@ -63,7 +67,18 @@ $ laravel modelsync:sync --table users
 added 1 field to User in models/user.go: Phone
 ```
 
-Existing fields, tags and methods stay as they are.
+Existing fields, tags and methods stay as they are; the file is formatted with
+gofmt. A column whose field name the struct already uses is reported, not
+added. If the models would not compile after a sync, the files are put back and
+the command exits 2.
+
+## What counts as a model
+
+An exported struct in the models package (`--models`, default `./models`) with
+an `ID` field or a `TableName() string` method, as Laravel Go defines a model.
+A join-row type, a struct with a `model:"join"` field, is not a model of its
+own. Tables are read from the database's current schema (the first schema on
+`search_path`). PostgreSQL only.
 
 ## What counts as drift
 

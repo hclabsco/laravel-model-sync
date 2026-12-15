@@ -115,9 +115,17 @@ func compareModel(m Model, columns []Column) []Drift {
 	return drifts
 }
 
+func known(goType string) bool {
+	_, ok := accepts[goType]
+
+	return ok
+}
+
 func compareField(m Model, f Field, c Column) []Drift {
 	var drifts []Drift
-	if c.Nullable && !f.Pointer && !filledByFramework(f) {
+	// A nil []byte reads and writes NULL, and a type the check cannot map may
+	// be a sql.Scanner such as sql.NullString, so neither needs a pointer.
+	if c.Nullable && !f.Pointer && !filledByFramework(f) && f.Type != TypeBytes && known(f.Type) {
 		drifts = append(drifts, newDrift(LevelError, KindNullableNotPointer, m, f, c.Name,
 			m.Name+"."+f.Name+" is "+f.Type+" but column "+m.Table+"."+c.Name+" is nullable: make it a pointer, or the column NOT NULL"))
 	}

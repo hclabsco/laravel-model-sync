@@ -21,6 +21,11 @@ func TestFieldForUsesTheFrameworksTypes(t *testing.T) {
 		{"inet", "netip.Addr", "net/netip"},
 		{"uuid", "uuid.UUID", "uuid"},
 		{"timestamp with time zone", "time.Time", "time"},
+		{"macaddr", "string", ""},
+		{"cidr", "string", ""},
+		// db.JSON[any] reads a JSON object and a JSON array, such as the
+		// '[]' default in schema.md; db.JSON[map[string]any] fails on arrays.
+		{"jsonb", "db.JSON[any]", "go.laravel.com/db"},
 	} {
 		f, ok := gen.FieldFor(compare.Column{Name: "x", DataType: tc.dataType})
 		if !ok {
@@ -29,6 +34,17 @@ func TestFieldForUsesTheFrameworksTypes(t *testing.T) {
 		}
 		if f.Type != tc.typ || f.Import != tc.imp {
 			t.Errorf("%s: got %s (import %q), want %s (import %q)", tc.dataType, f.Type, f.Import, tc.typ, tc.imp)
+		}
+	}
+}
+
+// The skeleton's User hides password and remember_token from JSON, so a
+// generated model does the same.
+func TestFieldForHidesSecretsFromJSON(t *testing.T) {
+	for _, name := range []string{"password", "remember_token"} {
+		f, _ := gen.FieldFor(compare.Column{Name: name, DataType: "character varying"})
+		if want := "json:\"-\""; f.Tag != want {
+			t.Errorf("%s: tag %s, want %s", name, f.Tag, want)
 		}
 	}
 }

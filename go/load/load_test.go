@@ -72,6 +72,10 @@ var want = []compare.Model{
 		f("CreatedAt", "created_at", "time", false, false),
 		f("UpdatedAt", "updated_at", "time", false, false),
 	}},
+	{Name: "Role", Table: "roles", Fields: []compare.Field{
+		f("ID", "id", "int", false, false),
+		f("Name", "name", "string", false, false),
+	}},
 }
 
 func TestModelsReadsTheFrameworksNamingRules(t *testing.T) {

@@ -29,8 +29,14 @@ func Models(dir, pattern string) ([]compare.Model, error) {
 	if err != nil {
 		return nil, fmt.Errorf("load %s: %w", pattern, err)
 	}
-	if n := packages.PrintErrors(pkgs); n > 0 {
-		return nil, fmt.Errorf("load %s: %d errors in the package", pattern, n)
+	var problems []string
+	packages.Visit(pkgs, nil, func(pkg *packages.Package) {
+		for _, e := range pkg.Errors {
+			problems = append(problems, e.Error())
+		}
+	})
+	if len(problems) > 0 {
+		return nil, fmt.Errorf("load %s: %s", pattern, strings.Join(problems, "; "))
 	}
 
 	var models []compare.Model
@@ -57,6 +63,12 @@ func (l loader) models(pkg *types.Package) []compare.Model {
 		}
 		st, ok := named.Underlying().(*types.Struct)
 		if !ok {
+			continue
+		}
+		// A struct with a model:"join" field reads the model it embeds
+		// through a pivot table (model-relationships.md, join-row models),
+		// so it is not a model of its own.
+		if holdsJoinRow(st) {
 			continue
 		}
 		table, hasTableName := l.tableName(named)
@@ -117,6 +129,16 @@ func (l loader) tableName(named *types.Named) (string, bool) {
 	}
 
 	return "", true
+}
+
+func holdsJoinRow(st *types.Struct) bool {
+	for i := range st.NumFields() {
+		if reflect.StructTag(st.Tag(i)).Get("model") == "join" {
+			return true
+		}
+	}
+
+	return false
 }
 
 func hasField(st *types.Struct, name string) bool {

@@ -1,0 +1,64 @@
+{
+  "description": "A nil []byte writes and reads NULL, so a nullable bytea column may use a non-pointer []byte. A type the check cannot map (a sql.Scanner such as sql.NullString) gets only the unknown-type warning, never the pointer error.",
+  "models": [
+    {
+      "name": "Gadget",
+      "table": "gadgets",
+      "fields": [
+        {
+          "name": "ID",
+          "column": "id",
+          "type": "int",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "Blob",
+          "column": "blob",
+          "type": "bytes",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "Body",
+          "column": "body",
+          "type": "unknown",
+          "pointer": false,
+          "default": false
+        }
+      ]
+    }
+  ],
+  "tables": {
+    "gadgets": [
+      {
+        "name": "id",
+        "data_type": "bigint",
+        "nullable": false,
+        "has_default": true
+      },
+      {
+        "name": "blob",
+        "data_type": "bytea",
+        "nullable": true,
+        "has_default": false
+      },
+      {
+        "name": "body",
+        "data_type": "text",
+        "nullable": true,
+        "has_default": false
+      }
+    ]
+  },
+  "want": [
+    {
+      "level": "warn",
+      "kind": "unknown_type",
+      "model": "Gadget",
+      "table": "gadgets",
+      "field": "Body",
+      "column": "body"
+    }
+  ]
+}

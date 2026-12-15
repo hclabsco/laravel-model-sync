@@ -1,0 +1,51 @@
+{
+  "description": "Laravel Go's schema.md reads Time and TimeTZ columns into string, and scanning them into time.Time fails at runtime.",
+  "models": [
+    {
+      "name": "Shop",
+      "table": "shops",
+      "fields": [
+        {
+          "name": "ID",
+          "column": "id",
+          "type": "int",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "OpensAt",
+          "column": "opens_at",
+          "type": "time",
+          "pointer": false,
+          "default": false
+        }
+      ]
+    }
+  ],
+  "tables": {
+    "shops": [
+      {
+        "name": "id",
+        "data_type": "bigint",
+        "nullable": false,
+        "has_default": true
+      },
+      {
+        "name": "opens_at",
+        "data_type": "time without time zone",
+        "nullable": false,
+        "has_default": false
+      }
+    ]
+  },
+  "want": [
+    {
+      "level": "error",
+      "kind": "type_mismatch",
+      "model": "Shop",
+      "table": "shops",
+      "field": "OpensAt",
+      "column": "opens_at"
+    }
+  ]
+}

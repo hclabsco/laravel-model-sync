@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -20,7 +21,9 @@ type options struct {
 	table  string
 }
 
-func parse(name string, args []string, stderr io.Writer) (options, bool) {
+// parse reads the flags. A code of -1 means run the command; any other code
+// is the exit code, 0 for --help.
+func parse(name string, args []string, stderr io.Writer) (options, int) {
 	var o options
 	fs := flag.NewFlagSet(name, flag.ContinueOnError)
 	fs.SetOutput(stderr)
@@ -33,10 +36,13 @@ func parse(name string, args []string, stderr io.Writer) (options, bool) {
 		fs.StringVar(&o.table, "table", "", "the table to write a model for")
 	}
 	if err := fs.Parse(args); err != nil {
-		return o, false
+		if errors.Is(err, flag.ErrHelp) {
+			return o, 0
+		}
+		return o, 2
 	}
 
-	return o, true
+	return o, -1
 }
 
 // inspect loads the models and the database's tables.
@@ -61,9 +67,9 @@ func inspect(ctx context.Context, o options, env func(string) string, stderr io.
 }
 
 func check(ctx context.Context, args []string, env func(string) string, stdout, stderr io.Writer) int {
-	o, ok := parse("check", args, stderr)
-	if !ok {
-		return 2
+	o, code := parse("check", args, stderr)
+	if code >= 0 {
+		return code
 	}
 	models, tables, ok := inspect(ctx, o, env, stderr)
 	if !ok {

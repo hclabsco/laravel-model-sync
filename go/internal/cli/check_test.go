@@ -2,6 +2,9 @@ package cli_test
 
 import (
 	"encoding/json"
+	"net/url"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -88,5 +91,45 @@ func TestCheckWithoutADatabaseURLSaysSo(t *testing.T) {
 
 	if code != 2 || !strings.Contains(out, "DATABASE_URL") {
 		t.Errorf("exit %d, want 2 and a message naming DATABASE_URL:\n%s", code, out)
+	}
+}
+
+// The framework reads .env with quotes, ${VAR} references and inline
+// comments; the tool must find the same DATABASE_URL.
+func TestCheckReadsDotEnvAsTheFrameworkDoes(t *testing.T) {
+	t.Parallel()
+	a := newApp(t)
+	u, err := url.Parse(a.dbURL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	name := strings.TrimPrefix(u.Path, "/")
+	u.Path = "/${DB_NAME}"
+	dotenv := "DB_NAME=" + name + "\nDATABASE_URL=\"" + strings.Replace(u.String(), "%7B", "{", 1) + "\" # local\n"
+	dotenv = strings.Replace(dotenv, "%7D", "}", 1)
+	if err := os.WriteFile(filepath.Join(a.dir, ".env"), []byte(dotenv), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	code, out := runWithoutDatabase("check", "--dir", a.dir)
+
+	if code != 0 || !strings.Contains(out, "no drift") {
+		t.Errorf("exit %d, want 0 with DATABASE_URL from .env:\n%s", code, out)
+	}
+}
+
+func TestCheckHelpExitsZero(t *testing.T) {
+	if code, out := runWithoutDatabase("check", "--help"); code != 0 {
+		t.Errorf("exit %d, want 0:\n%s", code, out)
+	}
+}
+
+func TestCheckSaysPostgreSQLOnly(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, ".env"), []byte("DATABASE_URL=mysql://root@127.0.0.1/app\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if code, out := runWithoutDatabase("check", "--dir", dir); code != 2 || !strings.Contains(out, "PostgreSQL") {
+		t.Errorf("exit %d, want 2 and a PostgreSQL-only message:\n%s", code, out)
 	}
 }

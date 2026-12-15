@@ -29,13 +29,12 @@ var accepts = map[string][]string{
 	TypeString: {
 		"text", "character varying", "character", "citext", "uuid", "USER-DEFINED", "inet", "cidr", "macaddr",
 		"time without time zone", "time with time zone", "json", "jsonb",
+		"ARRAY", "interval", "money", "tsvector",
 	},
 	TypeBool:  {"boolean"},
 	TypeFloat: {"real", "double precision", "numeric"},
-	TypeTime: {
-		"timestamp without time zone", "timestamp with time zone", "date",
-		"time without time zone", "time with time zone",
-	},
+	// schema.md reads Time and TimeTZ columns into string, not time.Time.
+	TypeTime:      {"timestamp without time zone", "timestamp with time zone", "date"},
 	TypeBytes:     {"bytea", "json", "jsonb"},
 	TypeUUID:      {"uuid"},
 	TypeJSON:      {"json", "jsonb"},
