@@ -38,9 +38,7 @@ func install(t *testing.T) func(dir string) {
 			t.Fatal(err)
 		}
 
-		tidy := testapp.Command(dir, "", "go", "mod", "tidy")
-		tidy.Env = append(tidy.Env, "GOFLAGS=-mod=mod", "GOPROXY=off")
-		if out, err := tidy.CombinedOutput(); err != nil {
+		if out, err := testapp.Command(dir, "", "go", "mod", "tidy").CombinedOutput(); err != nil {
 			t.Fatalf("go mod tidy: %v\n%s", err, out)
 		}
 	}
