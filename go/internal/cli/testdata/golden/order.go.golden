@@ -1,0 +1,22 @@
+package models
+
+import (
+	"time"
+
+	"go.laravel.com/db"
+)
+
+type Order struct {
+	ID         int64                   `json:"id"`
+	ShopID     int64                   `json:"shop_id"`
+	ExternalID string                  `json:"external_id"`
+	Status     string                  `json:"status" db:",default"`
+	Total      float64                 `json:"total"`
+	Currency   string                  `json:"currency"`
+	BuyerNote  *string                 `json:"buyer_note"`
+	PaidAt     *time.Time              `json:"paid_at"`
+	Raw        db.JSON[map[string]any] `json:"raw"`
+	APIURL     *string                 `json:"api_url" db:"api_url"`
+	CreatedAt  time.Time               `json:"created_at"`
+	UpdatedAt  time.Time               `json:"updated_at"`
+}
