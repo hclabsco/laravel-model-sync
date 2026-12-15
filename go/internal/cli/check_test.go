@@ -1,0 +1,87 @@
+package cli_test
+
+import (
+	"encoding/json"
+	"strings"
+	"testing"
+)
+
+func TestCheckPassesOnANewApplication(t *testing.T) {
+	a := newApp(t)
+
+	code, out := a.run("check", "--dir", a.dir)
+
+	if code != 0 {
+		t.Fatalf("exit %d, want 0\n%s", code, out)
+	}
+	if !strings.Contains(out, "no drift") {
+		t.Errorf("output does not say there is no drift:\n%s", out)
+	}
+}
+
+// models/user.go in the skeleton declares `type User struct` on line 11 and
+// its Name field on line 13.
+func TestCheckFailsAndPointsAtEachDrift(t *testing.T) {
+	a := newApp(t)
+	a.exec(t, "alter table users alter column name drop not null")
+	a.exec(t, "alter table users add column slug varchar not null default ''")
+	a.exec(t, "alter table users alter column slug drop default")
+
+	code, out := a.run("check", "--dir", a.dir)
+
+	if code != 1 {
+		t.Fatalf("exit %d, want 1\n%s", code, out)
+	}
+	for _, want := range []string{
+		"models/user.go:13: error: User.Name is string but column users.name is nullable",
+		"models/user.go:11: error: column users.slug is NOT NULL with no default",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("output lacks %q:\n%s", want, out)
+		}
+	}
+}
+
+func TestCheckWarningsDoNotFail(t *testing.T) {
+	a := newApp(t)
+	a.exec(t, "alter table users add column nickname varchar null")
+
+	code, out := a.run("check", "--dir", a.dir)
+
+	if code != 0 {
+		t.Fatalf("exit %d, want 0 for a warning only\n%s", code, out)
+	}
+	if !strings.Contains(out, "models/user.go:11: warn: column users.nickname has no field on User") {
+		t.Errorf("output lacks the warning:\n%s", out)
+	}
+}
+
+func TestCheckJSONListsDrifts(t *testing.T) {
+	a := newApp(t)
+	a.exec(t, "alter table users drop column remember_token")
+
+	code, out := a.run("check", "--dir", a.dir, "--json")
+
+	if code != 1 {
+		t.Fatalf("exit %d, want 1\n%s", code, out)
+	}
+	var drifts []struct {
+		Level, Kind, Model, Field, Column, File string
+		Line                                    int
+	}
+	if err := json.Unmarshal([]byte(out), &drifts); err != nil {
+		t.Fatalf("not JSON: %v\n%s", err, out)
+	}
+	if len(drifts) != 1 || drifts[0].Kind != "missing_column" || drifts[0].Field != "RememberToken" ||
+		drifts[0].File != "models/user.go" || drifts[0].Line != 17 {
+		t.Errorf("got %+v, want one missing_column for User.RememberToken at models/user.go:17", drifts)
+	}
+}
+
+func TestCheckWithoutADatabaseURLSaysSo(t *testing.T) {
+	code, out := runWithoutDatabase("check", "--dir", "testdata/skeleton")
+
+	if code != 2 || !strings.Contains(out, "DATABASE_URL") {
+		t.Errorf("exit %d, want 2 and a message naming DATABASE_URL:\n%s", code, out)
+	}
+}
