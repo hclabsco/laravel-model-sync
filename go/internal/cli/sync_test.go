@@ -31,6 +31,9 @@ func TestSyncWritesAModelForANewTable(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("exit %d, want 0\n%s", code, out)
 	}
+	if !strings.Contains(out, "wrote models/order.go: Order with 12 fields for table orders") {
+		t.Errorf("output does not name the file, model and field count:\n%s", out)
+	}
 
 	got, err := os.ReadFile(filepath.Join(a.dir, "models", "order.go"))
 	if err != nil {
@@ -58,6 +61,9 @@ func TestSyncAddsMissingFieldsAndKeepsTheRest(t *testing.T) {
 	code, out := a.run("sync", "--dir", a.dir, "--table", "users")
 	if code != 0 {
 		t.Fatalf("exit %d, want 0\n%s", code, out)
+	}
+	if !strings.Contains(out, "added 2 fields to User in models/user.go: Nickname, LoginCount") {
+		t.Errorf("output does not list the added fields:\n%s", out)
 	}
 
 	src, err := os.ReadFile(filepath.Join(a.dir, "models", "user.go"))
