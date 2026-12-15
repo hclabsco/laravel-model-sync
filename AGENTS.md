@@ -9,7 +9,7 @@ From `go/`:
 
 ```sh
 docker run -d --name model-sync-pg -e POSTGRES_USER=msync -e POSTGRES_PASSWORD=msync \
-  -e POSTGRES_DB=msync -p 127.0.0.1:55461:5432 --tmpfs /var/lib/postgresql/data postgres:17-alpine
+  -e POSTGRES_DB=msync -p 127.0.0.1:55461:5432 --tmpfs /var/lib/postgresql/data pgvector/pgvector:pg17
 export MODEL_SYNC_TEST_DATABASE_URL='postgres://msync:msync@127.0.0.1:55461/msync?sslmode=disable'
 gofmt -l . | grep -v testdata; go vet ./... && go test ./...
 ```

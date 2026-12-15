@@ -1,0 +1,13 @@
+package models
+
+import (
+	"go.laravel.com/db"
+)
+
+type Document struct {
+	ID        int64     `json:"id"`
+	Title     string    `json:"title"`
+	Embedding db.Vector `json:"-"`
+	Email     string    `json:"email"`
+	Nick      *string   `json:"nick"`
+}

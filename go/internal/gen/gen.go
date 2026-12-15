@@ -48,6 +48,9 @@ var types = map[string]goType{
 // FieldFor returns the field for column c, or false when the column's type has
 // no mapping and the field must be written by hand.
 func FieldFor(c compare.Column) (Field, bool) {
+	if c.DataType == "USER-DEFINED" && c.UDTName == "vector" {
+		return vectorField(c), true
+	}
 	t, ok := types[c.DataType]
 	if !ok {
 		return Field{}, false
@@ -79,6 +82,19 @@ func FieldFor(c compare.Column) (Field, bool) {
 	}
 
 	return Field{Name: name, Type: typ, Tag: tag, Import: t.imp}, true
+}
+
+// vectorField reads a pgvector column into db.Vector, as schema.md maps it.
+// db.Vector scans NULL as a nil Vector, so it needs no pointer, and like the
+// Document in queries.md it stays out of JSON responses.
+func vectorField(c compare.Column) Field {
+	name := GoName(c.Name)
+	tag := `json:"-"`
+	if db.ColumnName(name) != c.Name {
+		tag += ` db:"` + c.Name + `"`
+	}
+
+	return Field{Name: name, Type: "db.Vector", Tag: tag, Import: "go.laravel.com/db"}
 }
 
 // hiddenFromJSON are columns the skeleton's User keeps out of JSON responses.

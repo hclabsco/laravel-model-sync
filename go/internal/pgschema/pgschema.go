@@ -17,7 +17,7 @@ import (
 const columnsQuery = `
 select table_name, column_name, data_type, is_nullable = 'YES',
        column_default is not null or is_identity = 'YES' or is_generated <> 'NEVER',
-       is_generated <> 'NEVER'
+       is_generated <> 'NEVER', udt_name
 from information_schema.columns
 where table_schema = current_schema()
 order by table_name, ordinal_position`
@@ -41,7 +41,7 @@ func Tables(ctx context.Context, url string) (map[string][]compare.Column, error
 	for rows.Next() {
 		var table string
 		var c compare.Column
-		if err := rows.Scan(&table, &c.Name, &c.DataType, &c.Nullable, &c.HasDefault, &c.Generated); err != nil {
+		if err := rows.Scan(&table, &c.Name, &c.DataType, &c.Nullable, &c.HasDefault, &c.Generated, &c.UDTName); err != nil {
 			return nil, fmt.Errorf("read columns: %w", err)
 		}
 		tables[table] = append(tables[table], c)

@@ -235,3 +235,46 @@ func TestSyncDoesNotAddAGeneratedColumn(t *testing.T) {
 	}
 	build(t, a.dir)
 }
+
+// documentsTable stores an embedding as search.md does (a nullable vector
+// column) and case-insensitive text in citext. PostgreSQL reports both as
+// USER-DEFINED.
+const documentsTable = `create table documents (
+	id bigserial primary key,
+	title text not null,
+	embedding vector(3) null,
+	email citext not null,
+	nick citext null
+)`
+
+func TestSyncWritesVectorAndCitextColumns(t *testing.T) {
+	t.Parallel()
+	a := newApp(t)
+	a.exec(t, "create extension if not exists vector")
+	a.exec(t, "create extension if not exists citext")
+	a.exec(t, documentsTable)
+
+	code, out := a.run("sync", "--dir", a.dir, "--table", "documents")
+	if code != 0 {
+		t.Fatalf("exit %d, want 0\n%s", code, out)
+	}
+	if !strings.Contains(out, "wrote models/document.go: Document with 5 fields for table documents") {
+		t.Errorf("output does not name the file, model and field count:\n%s", out)
+	}
+	got, err := os.ReadFile(filepath.Join(a.dir, "models", "document.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, err := os.ReadFile("testdata/golden/document.go.golden")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != string(want) {
+		t.Errorf("models/document.go\n got:\n%s\nwant:\n%s", got, want)
+	}
+
+	build(t, a.dir)
+	if code, out := a.run("check", "--dir", a.dir); code != 0 || !strings.Contains(out, "no drift") {
+		t.Errorf("check after sync: exit %d\n%s", code, out)
+	}
+}

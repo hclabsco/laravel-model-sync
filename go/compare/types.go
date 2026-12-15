@@ -49,11 +49,15 @@ var accepts = map[string][]string{
 
 // compatible reports whether a field of category goType can hold a column of
 // dataType, and whether the category is known at all.
-func compatible(goType, dataType string) (accepted, known bool) {
+func compatible(goType string, c Column) (accepted, known bool) {
 	types, ok := accepts[goType]
 	if !ok {
 		return false, false
 	}
+	// db.Vector reads only pgvector's vector among the USER-DEFINED types.
+	if goType == TypeVector && c.UDTName != "" && c.UDTName != "vector" {
+		return false, true
+	}
 
-	return slices.Contains(types, dataType), true
+	return slices.Contains(types, c.DataType), true
 }

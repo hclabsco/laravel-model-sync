@@ -48,3 +48,23 @@ func TestFieldForHidesSecretsFromJSON(t *testing.T) {
 		}
 	}
 }
+
+// PostgreSQL reports a pgvector column as USER-DEFINED with udt_name vector.
+// schema.md maps Vector to db.Vector, which scans NULL as a nil Vector, and
+// queries.md keeps the embedding out of JSON.
+func TestFieldForReadsAVectorIntoDBVector(t *testing.T) {
+	f, ok := gen.FieldFor(compare.Column{Name: "embedding", DataType: "USER-DEFINED", UDTName: "vector", Nullable: true})
+	if !ok {
+		t.Fatal("no field for a vector column")
+	}
+	if f.Type != "db.Vector" || f.Import != "go.laravel.com/db" || f.Tag != `json:"-"` {
+		t.Errorf("got %s %s (import %q), want db.Vector json:\"-\" (import go.laravel.com/db)", f.Type, f.Tag, f.Import)
+	}
+}
+
+func TestFieldForReadsCitextIntoString(t *testing.T) {
+	f, _ := gen.FieldFor(compare.Column{Name: "email", DataType: "USER-DEFINED", UDTName: "citext", Nullable: true})
+	if f.Type != "*string" {
+		t.Errorf("got %s, want *string", f.Type)
+	}
+}

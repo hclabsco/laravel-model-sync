@@ -1,0 +1,40 @@
+{
+  "description": "PostgreSQL reports vector and citext columns as USER-DEFINED with udt_name vector or citext. db.Vector scans NULL as a nil Vector, so a nullable vector column needs no pointer (search.md stores a nullable embedding). A vector column reads into db.Vector or string; citext reads into string. db.Vector cannot read a citext column.",
+  "models": [
+    {
+      "name": "Document",
+      "table": "documents",
+      "fields": [
+        {"name": "ID", "column": "id", "type": "int", "pointer": false, "default": false},
+        {"name": "Embedding", "column": "embedding", "type": "vector", "pointer": false, "default": false},
+        {"name": "Raw", "column": "raw", "type": "string", "pointer": false, "default": false},
+        {"name": "Email", "column": "email", "type": "string", "pointer": false, "default": false},
+        {"name": "Nick", "column": "nick", "type": "string", "pointer": true, "default": false}
+      ]
+    },
+    {
+      "name": "Tag",
+      "table": "tags",
+      "fields": [
+        {"name": "ID", "column": "id", "type": "int", "pointer": false, "default": false},
+        {"name": "Label", "column": "label", "type": "vector", "pointer": false, "default": false}
+      ]
+    }
+  ],
+  "tables": {
+    "documents": [
+      {"name": "id", "data_type": "bigint", "nullable": false, "has_default": true},
+      {"name": "embedding", "data_type": "USER-DEFINED", "udt_name": "vector", "nullable": true, "has_default": false},
+      {"name": "raw", "data_type": "USER-DEFINED", "udt_name": "vector", "nullable": false, "has_default": false},
+      {"name": "email", "data_type": "USER-DEFINED", "udt_name": "citext", "nullable": false, "has_default": false},
+      {"name": "nick", "data_type": "USER-DEFINED", "udt_name": "citext", "nullable": true, "has_default": false}
+    ],
+    "tags": [
+      {"name": "id", "data_type": "bigint", "nullable": false, "has_default": true},
+      {"name": "label", "data_type": "USER-DEFINED", "udt_name": "citext", "nullable": false, "has_default": false}
+    ]
+  },
+  "want": [
+    {"level": "error", "kind": "type_mismatch", "model": "Tag", "table": "tags", "field": "Label", "column": "label"}
+  ]
+}

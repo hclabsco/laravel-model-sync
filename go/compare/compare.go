@@ -29,6 +29,17 @@ type Column struct {
 	Nullable   bool   `json:"nullable"`
 	HasDefault bool   `json:"has_default"`
 	Generated  bool   `json:"generated"`
+	// UDTName names a USER-DEFINED type, such as vector or citext.
+	UDTName string `json:"udt_name,omitempty"`
+}
+
+// typeName is the column type as a migration names it.
+func (c Column) typeName() string {
+	if c.DataType == "USER-DEFINED" && c.UDTName != "" {
+		return c.UDTName
+	}
+
+	return c.DataType
 }
 
 // Drift is one disagreement between a model and its table.
@@ -126,20 +137,21 @@ func known(goType string) bool {
 
 func compareField(m Model, f Field, c Column) []Drift {
 	var drifts []Drift
-	// A nil []byte reads and writes NULL, and a type the check cannot map may
-	// be a sql.Scanner such as sql.NullString, so neither needs a pointer.
-	if c.Nullable && !f.Pointer && !filledByFramework(f) && f.Type != TypeBytes && known(f.Type) {
+	// A nil []byte or db.Vector reads and writes NULL, and a type the check
+	// cannot map may be a sql.Scanner such as sql.NullString, so none of them
+	// needs a pointer.
+	if c.Nullable && !f.Pointer && !filledByFramework(f) && f.Type != TypeBytes && f.Type != TypeVector && known(f.Type) {
 		drifts = append(drifts, newDrift(LevelError, KindNullableNotPointer, m, f, c.Name,
 			m.Name+"."+f.Name+" is "+f.Type+" but column "+m.Table+"."+c.Name+" is nullable: make it a pointer, or the column NOT NULL"))
 	}
 
-	switch accepted, known := compatible(f.Type, c.DataType); {
+	switch accepted, known := compatible(f.Type, c); {
 	case !known:
 		drifts = append(drifts, newDrift(LevelWarn, KindUnknownType, m, f, c.Name,
-			m.Name+"."+f.Name+" has a type the check cannot map, so column "+m.Table+"."+c.Name+" ("+c.DataType+") is not checked"))
+			m.Name+"."+f.Name+" has a type the check cannot map, so column "+m.Table+"."+c.Name+" ("+c.typeName()+") is not checked"))
 	case !accepted:
 		drifts = append(drifts, newDrift(LevelError, KindTypeMismatch, m, f, c.Name,
-			m.Name+"."+f.Name+" is "+f.Type+" but column "+m.Table+"."+c.Name+" is "+c.DataType))
+			m.Name+"."+f.Name+" is "+f.Type+" but column "+m.Table+"."+c.Name+" is "+c.typeName()))
 	}
 
 	if c.Generated {
