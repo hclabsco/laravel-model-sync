@@ -1,2 +1,2 @@
-/go/modelsync
 *.test
+/go/bin/
