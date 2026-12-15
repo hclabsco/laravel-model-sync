@@ -24,6 +24,7 @@ const ordersTable = `create table orders (
 )`
 
 func TestSyncWritesAModelForANewTable(t *testing.T) {
+	t.Parallel()
 	a := newApp(t)
 	a.exec(t, ordersTable)
 
@@ -54,6 +55,7 @@ func TestSyncWritesAModelForANewTable(t *testing.T) {
 }
 
 func TestSyncAddsMissingFieldsAndKeepsTheRest(t *testing.T) {
+	t.Parallel()
 	a := newApp(t)
 	a.exec(t, "alter table users add column nickname varchar null")
 	a.exec(t, "alter table users add column login_count integer not null default 0")
@@ -91,6 +93,7 @@ func TestSyncAddsMissingFieldsAndKeepsTheRest(t *testing.T) {
 }
 
 func TestSyncUnknownTableFails(t *testing.T) {
+	t.Parallel()
 	a := newApp(t)
 
 	code, out := a.run("sync", "--dir", a.dir, "--table", "nope")

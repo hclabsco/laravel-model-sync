@@ -7,6 +7,7 @@ import (
 )
 
 func TestCheckPassesOnANewApplication(t *testing.T) {
+	t.Parallel()
 	a := newApp(t)
 
 	code, out := a.run("check", "--dir", a.dir)
@@ -22,6 +23,7 @@ func TestCheckPassesOnANewApplication(t *testing.T) {
 // models/user.go in the skeleton declares `type User struct` on line 11 and
 // its Name field on line 13.
 func TestCheckFailsAndPointsAtEachDrift(t *testing.T) {
+	t.Parallel()
 	a := newApp(t)
 	a.exec(t, "alter table users alter column name drop not null")
 	a.exec(t, "alter table users add column slug varchar not null default ''")
@@ -44,6 +46,7 @@ func TestCheckFailsAndPointsAtEachDrift(t *testing.T) {
 }
 
 func TestCheckWarningsDoNotFail(t *testing.T) {
+	t.Parallel()
 	a := newApp(t)
 	a.exec(t, "alter table users add column nickname varchar null")
 
@@ -58,6 +61,7 @@ func TestCheckWarningsDoNotFail(t *testing.T) {
 }
 
 func TestCheckJSONListsDrifts(t *testing.T) {
+	t.Parallel()
 	a := newApp(t)
 	a.exec(t, "alter table users drop column remember_token")
 

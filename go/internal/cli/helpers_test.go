@@ -20,7 +20,7 @@ type app struct {
 
 func newApp(t *testing.T) app {
 	t.Helper()
-	a := testapp.New(t, "testdata/skeleton", nil)
+	a := testapp.New(t, "testdata/skeleton", "skeleton", nil)
 
 	return app{dir: a.Dir, dbURL: a.DBURL, db: a.DB}
 }

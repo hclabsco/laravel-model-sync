@@ -9,6 +9,8 @@ import (
 	"net/url"
 	"os"
 	"os/exec"
+	"path/filepath"
+	"sync"
 	"testing"
 
 	_ "github.com/jackc/pgx/v5/stdlib"
@@ -19,13 +21,46 @@ type App struct {
 	Dir   string
 	DBURL string
 	DB    *sql.DB
+	// Bin is the application built once per variant. Every copy of a variant
+	// has the same source, and the commands read models from the working
+	// directory, so one binary serves every copy.
+	Bin string
+}
+
+var (
+	buildMu  sync.Mutex
+	binaries = map[string]string{}
+)
+
+// binary builds the application in dir once per variant.
+func binary(t *testing.T, dir, variant string) string {
+	t.Helper()
+	buildMu.Lock()
+	defer buildMu.Unlock()
+	if bin, ok := binaries[variant]; ok {
+		return bin
+	}
+	out, err := os.MkdirTemp("", "modelsync-app-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	bin := filepath.Join(out, "app")
+	build := exec.Command("go", "build", "-o", bin, ".")
+	build.Dir = dir
+	if msg, err := build.CombinedOutput(); err != nil {
+		t.Fatalf("go build: %v\n%s", err, msg)
+	}
+	binaries[variant] = bin
+
+	return bin
 }
 
 // New copies the application in skeleton and migrates it. It needs
 // MODEL_SYNC_TEST_DATABASE_URL, a PostgreSQL URL whose user may create
 // databases. Without it the test skips, or fails when CI is set. Prepare runs
-// on the copy before the migrations, for example to install a package.
-func New(t *testing.T, skeleton string, prepare func(dir string)) App {
+// on the copy before the migrations, for example to install a package; each
+// distinct prepare needs its own variant name.
+func New(t *testing.T, skeleton, variant string, prepare func(dir string)) App {
 	t.Helper()
 	admin := os.Getenv("MODEL_SYNC_TEST_DATABASE_URL")
 	if admin == "" {
@@ -66,7 +101,8 @@ func New(t *testing.T, skeleton string, prepare func(dir string)) App {
 
 	// The copy has no .env, so the application runs as production and
 	// migrations need --force.
-	if out, err := Command(dir, dbURL, "go", "run", ".", "migrate", "--force").CombinedOutput(); err != nil {
+	bin := binary(t, dir, variant)
+	if out, err := Command(dir, dbURL, bin, "migrate", "--force").CombinedOutput(); err != nil {
 		t.Fatalf("migrate: %v\n%s", err, out)
 	}
 
@@ -76,7 +112,7 @@ func New(t *testing.T, skeleton string, prepare func(dir string)) App {
 	}
 	t.Cleanup(func() { _ = conn.Close() })
 
-	return App{Dir: dir, DBURL: dbURL, DB: conn}
+	return App{Dir: dir, DBURL: dbURL, DB: conn, Bin: bin}
 }
 
 // Exec runs a statement on the application's database.
