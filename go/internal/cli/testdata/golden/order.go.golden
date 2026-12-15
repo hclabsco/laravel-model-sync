@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"go.laravel.com/db"
+	"go.laravel.com/numeric"
 )
 
 type Order struct {
@@ -11,7 +12,7 @@ type Order struct {
 	ShopID     int64                   `json:"shop_id"`
 	ExternalID string                  `json:"external_id"`
 	Status     string                  `json:"status" db:",default"`
-	Total      float64                 `json:"total"`
+	Total      numeric.Decimal         `json:"total"`
 	Currency   string                  `json:"currency"`
 	BuyerNote  *string                 `json:"buyer_note"`
 	PaidAt     *time.Time              `json:"paid_at"`

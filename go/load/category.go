@@ -19,8 +19,16 @@ func category(t types.Type) (string, bool) {
 	switch {
 	case isTime(t):
 		return compare.TypeTime, pointer
-	case isNamed(t, "github.com/google/uuid", "UUID"):
+	case isNamed(t, "uuid", "UUID"), isNamed(t, "github.com/google/uuid", "UUID"):
 		return compare.TypeUUID, pointer
+	case isNamed(t, "go.laravel.com/numeric", "Decimal"):
+		return compare.TypeDecimal, pointer
+	case isNamed(t, "go.laravel.com/date", "Date"):
+		return compare.TypeDate, pointer
+	case isNamed(t, "net/netip", "Addr"):
+		return compare.TypeIP, pointer
+	case isNamed(t, "go.laravel.com/db", "Vector"):
+		return compare.TypeVector, pointer
 	case isNamed(t, "go.laravel.com/db", "JSON"):
 		return compare.TypeJSON, pointer
 	case isNamed(t, "go.laravel.com/crypt", "Encrypted"):

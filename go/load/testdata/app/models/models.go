@@ -1,11 +1,15 @@
 package models
 
 import (
+	"net/netip"
 	"time"
+	"uuid"
 
-	"github.com/google/uuid"
+	guuid "github.com/google/uuid"
 	"go.laravel.com/crypt"
+	"go.laravel.com/date"
 	"go.laravel.com/db"
+	"go.laravel.com/numeric"
 )
 
 // User is the skeleton's model, copied from a new Laravel Go application.
@@ -64,7 +68,7 @@ type Decimal struct {
 }
 
 type Person struct {
-	ID     uuid.UUID
+	ID     guuid.UUID
 	Prefs  db.JSON[Prefs]
 	Secret crypt.Encrypted[string]
 	Total  Money `db:",embed"`
@@ -82,4 +86,17 @@ type Category struct {
 	Ratio    float64
 	Active   bool
 	Rank     Rank
+}
+
+// Invoice is the example in Laravel Go's models.md, "Defining fields".
+type Invoice struct {
+	ID         uuid.UUID       `json:"id"`
+	Number     string          `json:"number"`
+	Subtotal   numeric.Decimal `json:"subtotal"`
+	Paid       bool            `json:"paid" db:",default"`
+	DueOn      *date.Date      `json:"due_on"`
+	BilledFrom *netip.Addr     `json:"billed_from"`
+	Embedding  db.Vector       `json:"embedding"`
+	CreatedAt  time.Time       `json:"created_at"`
+	UpdatedAt  time.Time       `json:"updated_at"`
 }

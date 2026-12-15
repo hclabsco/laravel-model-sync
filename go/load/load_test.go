@@ -61,6 +61,17 @@ var want = []compare.Model{
 		f("Active", "active", "bool", false, false),
 		f("Rank", "rank", "int", false, false),
 	}},
+	{Name: "Invoice", Table: "invoices", Fields: []compare.Field{
+		f("ID", "id", "uuid", false, false),
+		f("Number", "number", "string", false, false),
+		f("Subtotal", "subtotal", "decimal", false, false),
+		f("Paid", "paid", "bool", false, true),
+		f("DueOn", "due_on", "date", true, false),
+		f("BilledFrom", "billed_from", "ip", true, false),
+		f("Embedding", "embedding", "vector", false, false),
+		f("CreatedAt", "created_at", "time", false, false),
+		f("UpdatedAt", "updated_at", "time", false, false),
+	}},
 }
 
 func TestModelsReadsTheFrameworksNamingRules(t *testing.T) {

@@ -13,24 +13,39 @@ const (
 	TypeUUID      = "uuid"
 	TypeJSON      = "json"
 	TypeEncrypted = "encrypted"
+	TypeDecimal   = "decimal"
+	TypeDate      = "date"
+	TypeIP        = "ip"
+	TypeVector    = "vector"
 	TypeUnknown   = "unknown"
 )
 
 // accepts lists the PostgreSQL data types (information_schema.columns.data_type)
-// that each Go type category reads and writes without a conversion error.
+// that each Go type category reads and writes without a conversion error. The
+// column-to-type table in Laravel Go's schema.md is the source: time-of-day
+// columns read into string, and JSON into db.JSON, string or []byte.
 var accepts = map[string][]string{
-	TypeInt:    {"smallint", "integer", "bigint"},
-	TypeString: {"text", "character varying", "character", "citext", "uuid", "USER-DEFINED", "inet", "cidr", "macaddr"},
-	TypeBool:   {"boolean"},
-	TypeFloat:  {"real", "double precision", "numeric"},
+	TypeInt: {"smallint", "integer", "bigint"},
+	TypeString: {
+		"text", "character varying", "character", "citext", "uuid", "USER-DEFINED", "inet", "cidr", "macaddr",
+		"time without time zone", "time with time zone", "json", "jsonb",
+	},
+	TypeBool:  {"boolean"},
+	TypeFloat: {"real", "double precision", "numeric"},
 	TypeTime: {
 		"timestamp without time zone", "timestamp with time zone", "date",
 		"time without time zone", "time with time zone",
 	},
-	TypeBytes:     {"bytea"},
+	TypeBytes:     {"bytea", "json", "jsonb"},
 	TypeUUID:      {"uuid"},
 	TypeJSON:      {"json", "jsonb"},
 	TypeEncrypted: {"text", "character varying"},
+	TypeDecimal:   {"numeric"},
+	TypeDate:      {"date"},
+	TypeIP:        {"inet"},
+	// pgvector's vector type is an extension type, so information_schema
+	// reports it as USER-DEFINED.
+	TypeVector: {"USER-DEFINED"},
 }
 
 // compatible reports whether a field of category goType can hold a column of

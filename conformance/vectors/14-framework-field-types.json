@@ -1,0 +1,159 @@
+{
+  "description": "Field types from Laravel Go's models.md and schema.md tables: numeric.Decimal for numeric, date.Date for date, netip.Addr for inet, the standard uuid package, db.Vector for pgvector, string for time-of-day columns, and string or []byte for JSON.",
+  "models": [
+    {
+      "name": "Invoice",
+      "table": "invoices",
+      "fields": [
+        {
+          "name": "ID",
+          "column": "id",
+          "type": "uuid",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "Number",
+          "column": "number",
+          "type": "string",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "Subtotal",
+          "column": "subtotal",
+          "type": "decimal",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "Paid",
+          "column": "paid",
+          "type": "bool",
+          "pointer": false,
+          "default": true
+        },
+        {
+          "name": "DueOn",
+          "column": "due_on",
+          "type": "date",
+          "pointer": true,
+          "default": false
+        },
+        {
+          "name": "BilledFrom",
+          "column": "billed_from",
+          "type": "ip",
+          "pointer": true,
+          "default": false
+        },
+        {
+          "name": "OpensAt",
+          "column": "opens_at",
+          "type": "string",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "Raw",
+          "column": "raw",
+          "type": "string",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "Payload",
+          "column": "payload",
+          "type": "bytes",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "Embedding",
+          "column": "embedding",
+          "type": "vector",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "IssuedOn",
+          "column": "issued_on",
+          "type": "time",
+          "pointer": false,
+          "default": false
+        }
+      ]
+    }
+  ],
+  "tables": {
+    "invoices": [
+      {
+        "name": "id",
+        "data_type": "uuid",
+        "nullable": false,
+        "has_default": true
+      },
+      {
+        "name": "number",
+        "data_type": "character varying",
+        "nullable": false,
+        "has_default": false
+      },
+      {
+        "name": "subtotal",
+        "data_type": "numeric",
+        "nullable": false,
+        "has_default": false
+      },
+      {
+        "name": "paid",
+        "data_type": "boolean",
+        "nullable": false,
+        "has_default": true
+      },
+      {
+        "name": "due_on",
+        "data_type": "date",
+        "nullable": true,
+        "has_default": false
+      },
+      {
+        "name": "billed_from",
+        "data_type": "inet",
+        "nullable": true,
+        "has_default": false
+      },
+      {
+        "name": "opens_at",
+        "data_type": "time without time zone",
+        "nullable": false,
+        "has_default": false
+      },
+      {
+        "name": "raw",
+        "data_type": "jsonb",
+        "nullable": false,
+        "has_default": false
+      },
+      {
+        "name": "payload",
+        "data_type": "json",
+        "nullable": false,
+        "has_default": false
+      },
+      {
+        "name": "embedding",
+        "data_type": "USER-DEFINED",
+        "nullable": false,
+        "has_default": false
+      },
+      {
+        "name": "issued_on",
+        "data_type": "date",
+        "nullable": false,
+        "has_default": false
+      }
+    ]
+  },
+  "want": []
+}

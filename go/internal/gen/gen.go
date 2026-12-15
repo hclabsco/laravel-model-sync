@@ -27,16 +27,20 @@ type goType struct {
 	name, imp string
 }
 
+// types follows the column table in Laravel Go's schema.md.
 var types = map[string]goType{
 	"smallint": {"int64", ""}, "integer": {"int64", ""}, "bigint": {"int64", ""},
 	"text": {"string", ""}, "character varying": {"string", ""}, "character": {"string", ""},
-	"citext": {"string", ""}, "USER-DEFINED": {"string", ""}, "inet": {"string", ""},
+	"citext": {"string", ""}, "USER-DEFINED": {"string", ""},
+	"time without time zone": {"string", ""}, "time with time zone": {"string", ""},
 	"boolean": {"bool", ""},
-	"real":    {"float64", ""}, "double precision": {"float64", ""}, "numeric": {"float64", ""},
+	"real":    {"float64", ""}, "double precision": {"float64", ""},
+	"numeric":                     {"numeric.Decimal", "go.laravel.com/numeric"},
 	"timestamp without time zone": {"time.Time", "time"}, "timestamp with time zone": {"time.Time", "time"},
-	"date": {"time.Time", "time"}, "time without time zone": {"time.Time", "time"}, "time with time zone": {"time.Time", "time"},
+	"date":  {"date.Date", "go.laravel.com/date"},
+	"inet":  {"netip.Addr", "net/netip"},
 	"bytea": {"[]byte", ""},
-	"uuid":  {"uuid.UUID", "github.com/google/uuid"},
+	"uuid":  {"uuid.UUID", "uuid"},
 	"json":  {"db.JSON[map[string]any]", "go.laravel.com/db"}, "jsonb": {"db.JSON[map[string]any]", "go.laravel.com/db"},
 }
 
