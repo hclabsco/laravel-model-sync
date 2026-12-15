@@ -19,6 +19,10 @@ const ordersTable = `create table orders (
 	paid_at timestamp null,
 	raw jsonb not null,
 	api_url varchar null,
+	public_id uuid not null default gen_random_uuid(),
+	ship_on date null,
+	buyer_ip inet null,
+	pickup_at time null,
 	created_at timestamp null,
 	updated_at timestamp null
 )`
@@ -32,7 +36,7 @@ func TestSyncWritesAModelForANewTable(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("exit %d, want 0\n%s", code, out)
 	}
-	if !strings.Contains(out, "wrote models/order.go: Order with 12 fields for table orders") {
+	if !strings.Contains(out, "wrote models/order.go: Order with 16 fields for table orders") {
 		t.Errorf("output does not name the file, model and field count:\n%s", out)
 	}
 

@@ -9,6 +9,11 @@ on:
     # that breaks the naming rules shows up before a user reports it.
     - cron: "17 2 * * *"
   workflow_dispatch:
+    inputs:
+      latest:
+        description: Test against the newest Laravel Go release, as the daily run does
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -52,7 +57,7 @@ jobs:
             go/internal/cli/testdata/skeleton/go.sum
 
       - name: Use the newest Laravel Go release
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' || inputs.latest
         run: |
           for mod in . load/testdata/app internal/cli/testdata/skeleton; do
             (cd "$mod" && go get go.laravel.com@latest && go mod tidy)
