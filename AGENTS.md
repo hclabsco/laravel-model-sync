@@ -30,3 +30,6 @@ Without the variable the database tests skip locally and fail in CI.
   a new `laravel new --go` app; keep out `node_modules`, `.env`, binaries.
 - The daily CI run moves to the newest `go.laravel.com`; a red run there means
   the framework changed a rule we mirror.
+- `demo/demo.gif` is a real run recorded with `vhs demo/demo.tape`; the tape
+  header says how to prepare the demo application. Record it again when the
+  command output changes.

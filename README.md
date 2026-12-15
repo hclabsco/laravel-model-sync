@@ -1,11 +1,16 @@
 # laravel-model-sync
 
-Keeps Laravel Go model structs in step with the migrated database.
+Keeps Laravel Go model structs in step with the migrated database, and fails
+CI when they drift. It also generates Laravel Go models from an existing
+database, as `reliese/laravel` does for Eloquent.
 
 - `laravel modelsync:check` fails CI when a model drifts from its table.
 - `laravel modelsync:sync --table <name>` writes a new model or adds missing fields.
 
-PostgreSQL only for now. Laravel Rust support comes later, on the same
+![A new migration adds two columns to users; modelsync:check fails, modelsync:sync adds the fields, and modelsync:check passes](demo/demo.gif)
+
+PostgreSQL only for now. Tested with `go.laravel.com` v0.3.0, and every night
+against the newest release. Laravel Rust support comes later, on the same
 conformance vectors in `conformance/`.
 
 ## Install
@@ -60,6 +65,29 @@ Through the package, a model file that does not compile stops the application
 itself from building, so `laravel modelsync:check` exits 1 there; the Go tool
 exits 2.
 `--json` prints the drifts as JSON. `--models ./models` sets the package.
+
+### In CI
+
+Run the migrations on an empty database, then check. A job for GitHub Actions:
+
+```yaml
+models:
+  runs-on: ubuntu-latest
+  services:
+    postgres:
+      image: postgres:17
+      env: { POSTGRES_PASSWORD: postgres }
+      ports: ["5432:5432"]
+      options: --health-cmd pg_isready --health-interval 2s --health-retries 15
+  env:
+    DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres?sslmode=disable
+  steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-go@v5
+      with: { go-version-file: go.mod }
+    - run: go run . migrate --force
+    - run: go run . modelsync:check # or: go tool modelsync check
+```
 
 ## Sync
 

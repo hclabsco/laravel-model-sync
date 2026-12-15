@@ -1,0 +1,14 @@
+package migrations
+
+import (
+	"context"
+
+	"go.laravel.com/schema"
+)
+
+func addPhoneToUsersTable(ctx context.Context) error {
+	return schema.Alter(ctx, "users", func(table *schema.Blueprint) {
+		table.String("phone")
+		table.Timestamp("last_login_at").Nullable()
+	})
+}
