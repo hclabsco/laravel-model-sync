@@ -71,7 +71,8 @@ added 1 field to User in models/user.go: Phone
 Existing fields, tags and methods stay as they are; the file is formatted with
 gofmt. A column whose field name the struct already uses is reported, not
 added. A generated column (`StoredAs`, `VirtualAs`) gets no field, because
-`model.Save` writes every field and the database refuses a write to it. If the
+`model.Save` writes every field and the database refuses a write to it; read
+its value with a query of its own. If the
 models would not compile after a sync, the files are put back and the command
 exits 2.
 
