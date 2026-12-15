@@ -133,3 +133,29 @@ func TestCheckSaysPostgreSQLOnly(t *testing.T) {
 		t.Errorf("exit %d, want 2 and a PostgreSQL-only message:\n%s", code, out)
 	}
 }
+
+// TestCheckFindsTheApplicationFromASubdirectory runs the command the way
+// `go tool modelsync check` does from inside the models directory: like the
+// go command, it walks up to the nearest go.mod.
+func TestCheckFindsTheApplicationFromASubdirectory(t *testing.T) {
+	a := newApp(t)
+	t.Chdir(filepath.Join(a.dir, "models"))
+
+	if code, out := a.run("check"); code != 0 || !strings.Contains(out, "1 model checked, no drift") {
+		t.Errorf("check from models/: exit %d\n%s", code, out)
+	}
+	if code, out := a.run("check", "--dir", "."); code != 0 || !strings.Contains(out, "1 model checked, no drift") {
+		t.Errorf("check --dir . from models/: exit %d\n%s", code, out)
+	}
+}
+
+func TestCheckSaysWhenThereIsNoGoMod(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+
+	code, out := runWithoutDatabase("check", "--dir", dir)
+
+	if code != 2 || !strings.Contains(out, "no go.mod in "+dir+" or any directory above it") {
+		t.Errorf("exit %d, want 2 and the missing go.mod:\n%s", code, out)
+	}
+}

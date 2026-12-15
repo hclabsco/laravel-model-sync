@@ -43,8 +43,9 @@ them where the source is: on your machine and in CI, not in a production binary.
 
 ## Check
 
-Run it from the application root after `go run . migrate`. It reads
-`DATABASE_URL` from the environment, else from `.env`.
+Run it after `go run . migrate`, from anywhere inside the application: like the
+`go` command, it uses the nearest `go.mod` at or above the current directory
+(or `--dir`). It reads `DATABASE_URL` from the environment, else from `.env`.
 
 ```console
 $ laravel modelsync:check
@@ -69,8 +70,10 @@ added 1 field to User in models/user.go: Phone
 
 Existing fields, tags and methods stay as they are; the file is formatted with
 gofmt. A column whose field name the struct already uses is reported, not
-added. If the models would not compile after a sync, the files are put back and
-the command exits 2.
+added. A generated column (`StoredAs`, `VirtualAs`) gets no field, because
+`model.Save` writes every field and the database refuses a write to it. If the
+models would not compile after a sync, the files are put back and the command
+exits 2.
 
 ## What counts as a model
 
@@ -89,9 +92,10 @@ own. Tables are read from the database's current schema (the first schema on
 | Nullable column into a non-pointer field | error |
 | Column type the field type cannot hold | error |
 | NOT NULL column without default and no field | error |
-| Column with no field | warn |
+| Column with no field (except a generated column) | warn |
 | `default` tag but the column has no default | warn |
 | Field type the tool does not know | warn |
+| Field reads a generated column, so `model.Save` fails | warn |
 
 Names follow the framework's own rules (`db.TableName`, `db.ColumnName`,
 `db.Fields`), so embedded structs, `db:"-"` and `db:",embed"` work as at

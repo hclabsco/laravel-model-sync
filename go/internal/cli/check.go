@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"os"
 	"path/filepath"
 
 	"github.com/hclabsco/laravel-model-sync/go/compare"
@@ -27,7 +28,7 @@ func parse(name string, args []string, stderr io.Writer) (options, int) {
 	var o options
 	fs := flag.NewFlagSet(name, flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	fs.StringVar(&o.dir, "dir", ".", "the application's directory, where go.mod is")
+	fs.StringVar(&o.dir, "dir", ".", "a directory inside the application; modelsync uses the nearest go.mod at or above it")
 	fs.StringVar(&o.models, "models", "./models", "the package that holds the models")
 	if name == "check" {
 		fs.BoolVar(&o.json, "json", false, "print the drifts as JSON")
@@ -41,8 +42,33 @@ func parse(name string, args []string, stderr io.Writer) (options, int) {
 		}
 		return o, 2
 	}
+	root, err := appRoot(o.dir)
+	if err != nil {
+		fmt.Fprintf(stderr, "modelsync: %v\n", err)
+		return o, 2
+	}
+	o.dir = root
 
 	return o, -1
+}
+
+// appRoot finds the application the way the go command finds its module: the
+// nearest directory at or above dir that holds a go.mod.
+func appRoot(dir string) (string, error) {
+	start, err := filepath.Abs(dir)
+	if err != nil {
+		return "", err
+	}
+	for d := start; ; {
+		if _, err := os.Stat(filepath.Join(d, "go.mod")); err == nil {
+			return d, nil
+		}
+		parent := filepath.Dir(d)
+		if parent == d {
+			return "", fmt.Errorf("no go.mod in %s or any directory above it: run modelsync inside the application, or pass --dir", start)
+		}
+		d = parent
+	}
 }
 
 // inspect loads the models and the database's tables.

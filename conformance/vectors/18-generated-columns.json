@@ -1,0 +1,39 @@
+{
+  "description": "The database computes a generated column, and model.Save writes every field, so a field for one makes saving fail; a generated column with no field is the right model and is not reported.",
+  "models": [
+    {
+      "name": "LineItem",
+      "table": "line_items",
+      "fields": [
+        {"name": "ID", "column": "id", "type": "int", "pointer": false, "default": false},
+        {"name": "Price", "column": "price", "type": "int", "pointer": false, "default": false},
+        {"name": "Quantity", "column": "quantity", "type": "int", "pointer": false, "default": false}
+      ]
+    },
+    {
+      "name": "Invoice",
+      "table": "invoices",
+      "fields": [
+        {"name": "ID", "column": "id", "type": "int", "pointer": false, "default": false},
+        {"name": "Net", "column": "net", "type": "int", "pointer": false, "default": false},
+        {"name": "Gross", "column": "gross", "type": "int", "pointer": false, "default": true}
+      ]
+    }
+  ],
+  "tables": {
+    "line_items": [
+      {"name": "id", "data_type": "bigint", "nullable": false, "has_default": true, "generated": false},
+      {"name": "price", "data_type": "integer", "nullable": false, "has_default": false, "generated": false},
+      {"name": "quantity", "data_type": "integer", "nullable": false, "has_default": false, "generated": false},
+      {"name": "total", "data_type": "integer", "nullable": true, "has_default": true, "generated": true}
+    ],
+    "invoices": [
+      {"name": "id", "data_type": "bigint", "nullable": false, "has_default": true, "generated": false},
+      {"name": "net", "data_type": "integer", "nullable": false, "has_default": false, "generated": false},
+      {"name": "gross", "data_type": "integer", "nullable": false, "has_default": true, "generated": true}
+    ]
+  },
+  "want": [
+    {"level": "warn", "kind": "generated_column_field", "model": "Invoice", "table": "invoices", "field": "Gross", "column": "gross"}
+  ]
+}

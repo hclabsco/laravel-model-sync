@@ -28,6 +28,7 @@ type Column struct {
 	DataType   string `json:"data_type"`
 	Nullable   bool   `json:"nullable"`
 	HasDefault bool   `json:"has_default"`
+	Generated  bool   `json:"generated"`
 }
 
 // Drift is one disagreement between a model and its table.
@@ -60,6 +61,7 @@ const (
 	KindDefaultWithoutDefault  = "default_tag_without_db_default"
 	KindRequiredColumnNoField  = "required_column_missing_field"
 	KindUnmappedOptionalColumn = "unmapped_column"
+	KindGeneratedColumnField   = "generated_column_field"
 )
 
 // Compare returns the drifts between models and tables, model by model in
@@ -100,7 +102,8 @@ func compareModel(m Model, columns []Column) []Drift {
 	}
 
 	for _, c := range columns {
-		if mapped[c.Name] {
+		// The database computes a generated column, so a model leaves it out.
+		if mapped[c.Name] || c.Generated {
 			continue
 		}
 		if !c.Nullable && !c.HasDefault {
@@ -137,6 +140,11 @@ func compareField(m Model, f Field, c Column) []Drift {
 	case !accepted:
 		drifts = append(drifts, newDrift(LevelError, KindTypeMismatch, m, f, c.Name,
 			m.Name+"."+f.Name+" is "+f.Type+" but column "+m.Table+"."+c.Name+" is "+c.DataType))
+	}
+
+	if c.Generated {
+		drifts = append(drifts, newDrift(LevelWarn, KindGeneratedColumnField, m, f, c.Name,
+			m.Name+"."+f.Name+" reads generated column "+m.Table+"."+c.Name+", which the database computes, so model.Save fails when it writes the field"))
 	}
 
 	if f.Default && !c.HasDefault {
