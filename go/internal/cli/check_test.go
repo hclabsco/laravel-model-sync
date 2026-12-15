@@ -14,7 +14,7 @@ func TestCheckPassesOnANewApplication(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("exit %d, want 0\n%s", code, out)
 	}
-	if !strings.Contains(out, "no drift") {
+	if !strings.Contains(out, "1 model checked, no drift") {
 		t.Errorf("output does not say there is no drift:\n%s", out)
 	}
 }
@@ -35,6 +35,7 @@ func TestCheckFailsAndPointsAtEachDrift(t *testing.T) {
 	for _, want := range []string{
 		"models/user.go:13: error: User.Name is string but column users.name is nullable",
 		"models/user.go:11: error: column users.slug is NOT NULL with no default",
+		"1 model checked: 2 errors, 0 warnings",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("output lacks %q:\n%s", want, out)

@@ -102,10 +102,10 @@ func printDrifts(w io.Writer, drifts []compare.Drift, models int) {
 		}
 	}
 	if len(drifts) == 0 {
-		fmt.Fprintf(w, "%d models checked, no drift\n", models)
+		fmt.Fprintf(w, "%s checked, no drift\n", count(models, "model"))
 		return
 	}
-	fmt.Fprintf(w, "%d models checked: %d errors, %d warnings\n", models, errors, len(drifts)-errors)
+	fmt.Fprintf(w, "%s checked: %s, %s\n", count(models, "model"), count(errors, "error"), count(len(drifts)-errors, "warning"))
 }
 
 // relativize shows positions relative to the application's directory, the
@@ -120,4 +120,13 @@ func relativize(drifts []compare.Drift, dir string) {
 			drifts[i].File = filepath.ToSlash(rel)
 		}
 	}
+}
+
+// count writes n with word, in the plural unless n is 1.
+func count(n int, word string) string {
+	if n == 1 {
+		return "1 " + word
+	}
+
+	return fmt.Sprintf("%d %ss", n, word)
 }

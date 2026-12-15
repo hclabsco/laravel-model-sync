@@ -81,7 +81,7 @@ func addMissing(stdout io.Writer, dir string, m compare.Model, columns []compare
 		fmt.Fprintf(stdout, "%s already matches table %s\n", m.Name, m.Table)
 		return nil
 	}
-	fmt.Fprintf(stdout, "added %d fields to %s in %s: %s\n", len(added), m.Name, rel, strings.Join(added, ", "))
+	fmt.Fprintf(stdout, "added %s to %s in %s: %s\n", count(len(added), "field"), m.Name, rel, strings.Join(added, ", "))
 
 	return nil
 }
@@ -103,7 +103,7 @@ func writeNew(stdout io.Writer, o options, columns []compare.Column) error {
 	}
 	rel := relPath(o.dir, path)
 	reportSkipped(stdout, rel, skipped)
-	fmt.Fprintf(stdout, "wrote %s: %s with %d fields for table %s\n", rel, name, len(columns)-len(skipped), o.table)
+	fmt.Fprintf(stdout, "wrote %s: %s with %s for table %s\n", rel, name, count(len(columns)-len(skipped), "field"), o.table)
 
 	return nil
 }
