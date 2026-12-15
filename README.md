@@ -94,7 +94,7 @@ own. Tables are read from the database's current schema (the first schema on
 | Nullable column into a non-pointer field | error |
 | Column type the field type cannot hold | error |
 | NOT NULL column without default and no field | error |
-| Column with no field (except a generated column) | warn |
+| Column with no field (except a generated column, and the `embedding` column of a model with `SearchEmbeddingDimensions`) | warn |
 | `default` tag but the column has no default | warn |
 | Field type the tool does not know | warn |
 | Field reads a generated column, so `model.Save` fails | warn |

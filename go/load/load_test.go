@@ -117,3 +117,17 @@ func names(models []compare.Model) []string {
 
 	return out
 }
+
+// A model with SearchEmbeddingDimensions leaves its embedding column to the
+// search engine (search.md), so the loader marks it.
+func TestModelsMarksModelsSearchedByMeaning(t *testing.T) {
+	got, err := load.Models(filepath.Join("testdata", "app"), "./models")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, m := range got {
+		if want := m.Name == "Comment"; m.SearchEmbedding != want {
+			t.Errorf("%s: SearchEmbedding %v, want %v", m.Name, m.SearchEmbedding, want)
+		}
+	}
+}

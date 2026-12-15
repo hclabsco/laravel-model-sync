@@ -87,7 +87,8 @@ func (l loader) models(pkg *types.Package) []compare.Model {
 		pos := l.fset.Position(obj.Pos())
 		out = append(out, compare.Model{
 			Name: obj.Name(), Table: table, File: pos.Filename, Line: pos.Line,
-			Fields: l.fields(st, 0),
+			Fields:          l.fields(st, 0),
+			SearchEmbedding: searchedByMeaning(named),
 		})
 	}
 
@@ -135,6 +136,23 @@ func (l loader) tableName(named *types.Named) (string, bool) {
 	}
 
 	return "", true
+}
+
+// searchedByMeaning reports a SearchEmbeddingDimensions() int method, which
+// makes a model searchable by meaning (search.md).
+func searchedByMeaning(named *types.Named) bool {
+	obj, _, _ := types.LookupFieldOrMethod(types.NewPointer(named), true, named.Obj().Pkg(), "SearchEmbeddingDimensions")
+	fn, ok := obj.(*types.Func)
+	if !ok {
+		return false
+	}
+	sig := fn.Signature()
+	if sig.Params().Len() != 0 || sig.Results().Len() != 1 {
+		return false
+	}
+	basic, ok := sig.Results().At(0).Type().(*types.Basic)
+
+	return ok && basic.Kind() == types.Int
 }
 
 func holdsJoinRow(st *types.Struct) bool {

@@ -9,7 +9,14 @@ type Model struct {
 	File   string  `json:"file,omitempty"`
 	Line   int     `json:"line,omitempty"`
 	Fields []Field `json:"fields"`
+	// SearchEmbedding is set when the model defines SearchEmbeddingDimensions:
+	// the database search engine then writes and reads its embedding column.
+	SearchEmbedding bool `json:"search_embedding,omitempty"`
 }
+
+// searchEmbeddingColumn is the column the database search engine stores a
+// model's embedding in (search.EmbeddingColumn).
+const searchEmbeddingColumn = "embedding"
 
 // Field is one struct field that maps to a column.
 type Field struct {
@@ -120,6 +127,9 @@ func compareModel(m Model, columns []Column) []Drift {
 		if !c.Nullable && !c.HasDefault {
 			drifts = append(drifts, newDrift(LevelError, KindRequiredColumnNoField, m, Field{}, c.Name,
 				"column "+m.Table+"."+c.Name+" is NOT NULL with no default, and "+m.Name+" has no field for it, so creating a "+m.Name+" fails"))
+			continue
+		}
+		if m.SearchEmbedding && c.Name == searchEmbeddingColumn {
 			continue
 		}
 		drifts = append(drifts, newDrift(LevelWarn, KindUnmappedOptionalColumn, m, Field{}, c.Name,

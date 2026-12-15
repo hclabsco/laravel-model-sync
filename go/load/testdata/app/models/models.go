@@ -116,3 +116,6 @@ type UserRole struct {
 	Role
 	Join Membership `json:"join" model:"join"`
 }
+
+// SearchEmbeddingDimensions makes Comment searchable by meaning (search.md).
+func (Comment) SearchEmbeddingDimensions() int { return 1536 }

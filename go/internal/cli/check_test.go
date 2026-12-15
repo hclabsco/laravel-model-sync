@@ -159,3 +159,28 @@ func TestCheckSaysWhenThereIsNoGoMod(t *testing.T) {
 		t.Errorf("exit %d, want 2 and the missing go.mod:\n%s", code, out)
 	}
 }
+
+// search.md: the database search engine stores a model's embedding in a
+// nullable vector column named embedding, and the model needs no field for it.
+func TestCheckLeavesTheSearchEmbeddingColumnToTheSearchEngine(t *testing.T) {
+	t.Parallel()
+	a := newApp(t)
+	a.exec(t, "create extension if not exists vector")
+	a.exec(t, "alter table users add column embedding vector(3) null")
+	user := filepath.Join(a.dir, "models", "user.go")
+	src, err := os.ReadFile(user)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if code, out := a.run("check", "--dir", a.dir); code != 0 || !strings.Contains(out, "column users.embedding has no field on User") {
+		t.Errorf("without SearchEmbeddingDimensions: exit %d, want 0 and the unread column\n%s", code, out)
+	}
+
+	src = append(src, "\nfunc (User) SearchEmbeddingDimensions() int { return 3 }\n"...)
+	if err := os.WriteFile(user, src, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if code, out := a.run("check", "--dir", a.dir); code != 0 || !strings.Contains(out, "1 model checked, no drift") {
+		t.Errorf("with SearchEmbeddingDimensions: exit %d\n%s", code, out)
+	}
+}

@@ -1,0 +1,35 @@
+{
+  "description": "A model that defines SearchEmbeddingDimensions is searched by meaning, and the database search engine writes and reads its embedding column itself, so the model needs no field for it (search.md). Without that method, an embedding column with no field is never read.",
+  "models": [
+    {
+      "name": "Post",
+      "table": "posts",
+      "search_embedding": true,
+      "fields": [
+        {"name": "ID", "column": "id", "type": "int", "pointer": false, "default": false},
+        {"name": "Title", "column": "title", "type": "string", "pointer": false, "default": false}
+      ]
+    },
+    {
+      "name": "Note",
+      "table": "notes",
+      "fields": [
+        {"name": "ID", "column": "id", "type": "int", "pointer": false, "default": false}
+      ]
+    }
+  ],
+  "tables": {
+    "posts": [
+      {"name": "id", "data_type": "bigint", "nullable": false, "has_default": true},
+      {"name": "title", "data_type": "text", "nullable": false, "has_default": false},
+      {"name": "embedding", "data_type": "USER-DEFINED", "udt_name": "vector", "nullable": true, "has_default": false}
+    ],
+    "notes": [
+      {"name": "id", "data_type": "bigint", "nullable": false, "has_default": true},
+      {"name": "embedding", "data_type": "USER-DEFINED", "udt_name": "vector", "nullable": true, "has_default": false}
+    ]
+  },
+  "want": [
+    {"level": "warn", "kind": "unmapped_column", "model": "Note", "table": "notes", "field": "", "column": "embedding"}
+  ]
+}
