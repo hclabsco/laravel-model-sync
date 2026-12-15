@@ -1,0 +1,36 @@
+{
+  "description": "A model whose table does not exist is one error, with no field checks.",
+  "models": [
+    {
+      "name": "Comment",
+      "table": "comments",
+      "fields": [
+        {
+          "name": "ID",
+          "column": "id",
+          "type": "int",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "Body",
+          "column": "body",
+          "type": "string",
+          "pointer": false,
+          "default": false
+        }
+      ]
+    }
+  ],
+  "tables": {},
+  "want": [
+    {
+      "level": "error",
+      "kind": "missing_table",
+      "model": "Comment",
+      "table": "comments",
+      "field": "",
+      "column": ""
+    }
+  ]
+}

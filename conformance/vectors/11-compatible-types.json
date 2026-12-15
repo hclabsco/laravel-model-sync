@@ -1,0 +1,224 @@
+{
+  "description": "Each Go type category accepts its PostgreSQL types: integers, text, enums, booleans, floats, timestamps, dates, bytes, uuid, json, encrypted text.",
+  "models": [
+    {
+      "name": "Setting",
+      "table": "settings",
+      "fields": [
+        {
+          "name": "ID",
+          "column": "id",
+          "type": "int",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "Small",
+          "column": "small",
+          "type": "int",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "Big",
+          "column": "big",
+          "type": "int",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "Code",
+          "column": "code",
+          "type": "string",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "Plan",
+          "column": "plan",
+          "type": "string",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "Active",
+          "column": "active",
+          "type": "bool",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "Ratio",
+          "column": "ratio",
+          "type": "float",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "Amount",
+          "column": "amount",
+          "type": "float",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "At",
+          "column": "at",
+          "type": "time",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "Day",
+          "column": "day",
+          "type": "time",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "Blob",
+          "column": "blob",
+          "type": "bytes",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "Token",
+          "column": "token",
+          "type": "uuid",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "Prefs",
+          "column": "prefs",
+          "type": "json",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "Meta",
+          "column": "meta",
+          "type": "json",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "Secret",
+          "column": "secret",
+          "type": "encrypted",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "Ref",
+          "column": "ref",
+          "type": "string",
+          "pointer": false,
+          "default": false
+        }
+      ]
+    }
+  ],
+  "tables": {
+    "settings": [
+      {
+        "name": "id",
+        "data_type": "bigint",
+        "nullable": false,
+        "has_default": true
+      },
+      {
+        "name": "small",
+        "data_type": "smallint",
+        "nullable": false,
+        "has_default": false
+      },
+      {
+        "name": "big",
+        "data_type": "integer",
+        "nullable": false,
+        "has_default": false
+      },
+      {
+        "name": "code",
+        "data_type": "character",
+        "nullable": false,
+        "has_default": false
+      },
+      {
+        "name": "plan",
+        "data_type": "USER-DEFINED",
+        "nullable": false,
+        "has_default": false
+      },
+      {
+        "name": "active",
+        "data_type": "boolean",
+        "nullable": false,
+        "has_default": false
+      },
+      {
+        "name": "ratio",
+        "data_type": "double precision",
+        "nullable": false,
+        "has_default": false
+      },
+      {
+        "name": "amount",
+        "data_type": "real",
+        "nullable": false,
+        "has_default": false
+      },
+      {
+        "name": "at",
+        "data_type": "timestamp with time zone",
+        "nullable": false,
+        "has_default": false
+      },
+      {
+        "name": "day",
+        "data_type": "date",
+        "nullable": false,
+        "has_default": false
+      },
+      {
+        "name": "blob",
+        "data_type": "bytea",
+        "nullable": false,
+        "has_default": false
+      },
+      {
+        "name": "token",
+        "data_type": "uuid",
+        "nullable": false,
+        "has_default": false
+      },
+      {
+        "name": "prefs",
+        "data_type": "jsonb",
+        "nullable": false,
+        "has_default": false
+      },
+      {
+        "name": "meta",
+        "data_type": "json",
+        "nullable": false,
+        "has_default": false
+      },
+      {
+        "name": "secret",
+        "data_type": "text",
+        "nullable": false,
+        "has_default": false
+      },
+      {
+        "name": "ref",
+        "data_type": "uuid",
+        "nullable": false,
+        "has_default": false
+      }
+    ]
+  },
+  "want": []
+}

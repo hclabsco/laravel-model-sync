@@ -1,0 +1,77 @@
+{
+  "description": "CreatedAt and UpdatedAt as time.Time on the nullable columns of table.Timestamps() are fine: the framework fills them on create and update (docs models.md, Timestamps). Other nullable time columns still need a pointer.",
+  "models": [
+    {
+      "name": "User",
+      "table": "users",
+      "fields": [
+        {
+          "name": "ID",
+          "column": "id",
+          "type": "int",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "CreatedAt",
+          "column": "created_at",
+          "type": "time",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "UpdatedAt",
+          "column": "updated_at",
+          "type": "time",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "VerifiedAt",
+          "column": "verified_at",
+          "type": "time",
+          "pointer": false,
+          "default": false
+        }
+      ]
+    }
+  ],
+  "tables": {
+    "users": [
+      {
+        "name": "id",
+        "data_type": "bigint",
+        "nullable": false,
+        "has_default": true
+      },
+      {
+        "name": "created_at",
+        "data_type": "timestamp without time zone",
+        "nullable": true,
+        "has_default": false
+      },
+      {
+        "name": "updated_at",
+        "data_type": "timestamp without time zone",
+        "nullable": true,
+        "has_default": false
+      },
+      {
+        "name": "verified_at",
+        "data_type": "timestamp without time zone",
+        "nullable": true,
+        "has_default": false
+      }
+    ]
+  },
+  "want": [
+    {
+      "level": "error",
+      "kind": "nullable_not_pointer",
+      "model": "User",
+      "table": "users",
+      "field": "VerifiedAt",
+      "column": "verified_at"
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "description": "A field type the tool cannot map is a warning, never a guessed error.",
+  "models": [
+    {
+      "name": "Post",
+      "table": "posts",
+      "fields": [
+        {
+          "name": "ID",
+          "column": "id",
+          "type": "int",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "UserID",
+          "column": "user_id",
+          "type": "int",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "Title",
+          "column": "title",
+          "type": "string",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "Body",
+          "column": "body",
+          "type": "string",
+          "pointer": true,
+          "default": false
+        },
+        {
+          "name": "PublishedAt",
+          "column": "published_at",
+          "type": "time",
+          "pointer": true,
+          "default": false
+        },
+        {
+          "name": "Status",
+          "column": "status",
+          "type": "string",
+          "pointer": false,
+          "default": true
+        },
+        {
+          "name": "CreatedAt",
+          "column": "created_at",
+          "type": "time",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "UpdatedAt",
+          "column": "updated_at",
+          "type": "time",
+          "pointer": false,
+          "default": false
+        },
+        {
+          "name": "Price",
+          "column": "price",
+          "type": "unknown",
+          "pointer": false,
+          "default": false
+        }
+      ]
+    }
+  ],
+  "tables": {
+    "posts": [
+      {
+        "name": "id",
+        "data_type": "bigint",
+        "nullable": false,
+        "has_default": true
+      },
+      {
+        "name": "user_id",
+        "data_type": "bigint",
+        "nullable": false,
+        "has_default": false
+      },
+      {
+        "name": "title",
+        "data_type": "character varying",
+        "nullable": false,
+        "has_default": false
+      },
+      {
+        "name": "body",
+        "data_type": "text",
+        "nullable": true,
+        "has_default": false
+      },
+      {
+        "name": "published_at",
+        "data_type": "timestamp without time zone",
+        "nullable": true,
+        "has_default": false
+      },
+      {
+        "name": "status",
+        "data_type": "character varying",
+        "nullable": false,
+        "has_default": true
+      },
+      {
+        "name": "created_at",
+        "data_type": "timestamp without time zone",
+        "nullable": false,
+        "has_default": false
+      },
+      {
+        "name": "updated_at",
+        "data_type": "timestamp without time zone",
+        "nullable": false,
+        "has_default": false
+      },
+      {
+        "name": "price",
+        "data_type": "numeric",
+        "nullable": false,
+        "has_default": false
+      }
+    ]
+  },
+  "want": [
+    {
+      "level": "warn",
+      "kind": "unknown_type",
+      "model": "Post",
+      "table": "posts",
+      "field": "Price",
+      "column": "price"
+    }
+  ]
+}
