@@ -35,8 +35,14 @@ func Models(dir, pattern string) ([]compare.Model, error) {
 			problems = append(problems, e.Error())
 		}
 	})
-	if len(problems) > 0 {
-		return nil, fmt.Errorf("load %s: %s", pattern, strings.Join(problems, "; "))
+	// The go command and the type checker report the same error, so the
+	// first one is enough.
+	switch len(problems) {
+	case 0:
+	case 1:
+		return nil, fmt.Errorf("load %s: %s", pattern, problems[0])
+	default:
+		return nil, fmt.Errorf("load %s: %s (and %d more)", pattern, problems[0], len(problems)-1)
 	}
 
 	var models []compare.Model

@@ -4,11 +4,19 @@ import (
 	"bytes"
 	"context"
 	"database/sql"
+	"os"
 	"testing"
 
 	"github.com/hclabsco/laravel-model-sync/go/internal/cli"
 	"github.com/hclabsco/laravel-model-sync/go/internal/testapp"
 )
+
+// TestMain clears DATABASE_URL, so a value exported in the developer's shell
+// does not reach the tests that read it from .env or expect it to be missing.
+func TestMain(m *testing.M) {
+	os.Unsetenv("DATABASE_URL")
+	os.Exit(m.Run())
+}
 
 // app is a copy of a new Laravel Go application with its real migrations run
 // on a fresh PostgreSQL database.
