@@ -1,0 +1,30 @@
+# laravel-model-sync
+
+CLI that checks and syncs Laravel Go model structs against a migrated
+PostgreSQL schema. Go module in `go/`; shared test cases in `conformance/`.
+
+## Commands
+
+From `go/`:
+
+```sh
+docker run -d --name model-sync-pg -e POSTGRES_USER=msync -e POSTGRES_PASSWORD=msync \
+  -e POSTGRES_DB=msync -p 127.0.0.1:55461:5432 --tmpfs /var/lib/postgresql/data postgres:17-alpine
+export MODEL_SYNC_TEST_DATABASE_URL='postgres://msync:msync@127.0.0.1:55461/msync?sslmode=disable'
+gofmt -l . | grep -v testdata; go vet ./... && go test ./...
+```
+
+Without the variable the database tests skip locally and fail in CI.
+
+## Rules
+
+- TDD. Expected values come from a hand-written literal, a conformance vector
+  or a golden file written by hand, never from running the tool.
+- A new drift rule starts as a vector in `conformance/vectors/`; every
+  language port must pass all vectors.
+- Naming must use the framework's exported functions (`db.TableName`,
+  `db.ColumnName`, `db.Fields`), never a copy of their logic.
+- `internal/cli/testdata/skeleton` is a fresh Laravel Go app. Refresh it from
+  a new `laravel new --go` app; keep out `node_modules`, `.env`, binaries.
+- The daily CI run moves to the newest `go.laravel.com`; a red run there means
+  the framework changed a rule we mirror.

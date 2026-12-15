@@ -30,6 +30,10 @@ func newApp(t *testing.T) app {
 	t.Helper()
 	admin := os.Getenv("MODEL_SYNC_TEST_DATABASE_URL")
 	if admin == "" {
+		// A skipped database test in CI would pass without testing anything.
+		if os.Getenv("CI") != "" {
+			t.Fatal("MODEL_SYNC_TEST_DATABASE_URL must be set in CI")
+		}
 		t.Skip("MODEL_SYNC_TEST_DATABASE_URL is not set")
 	}
 

@@ -1,0 +1,69 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Daily run against the newest Laravel Go release, so a framework change
+    # that breaks the naming rules shows up before a user reports it.
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: msync
+          POSTGRES_PASSWORD: msync
+          POSTGRES_DB: msync
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U msync"
+          --health-interval 2s
+          --health-timeout 2s
+          --health-retries 20
+    env:
+      MODEL_SYNC_TEST_DATABASE_URL: postgres://msync:msync@localhost:5432/msync?sslmode=disable
+    defaults:
+      run:
+        working-directory: go
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go/go.mod
+          cache-dependency-path: |
+            go/go.sum
+            go/load/testdata/app/go.sum
+            go/internal/cli/testdata/skeleton/go.sum
+
+      - name: Use the newest Laravel Go release
+        if: github.event_name == 'schedule'
+        run: |
+          for mod in . load/testdata/app internal/cli/testdata/skeleton; do
+            (cd "$mod" && go get go.laravel.com@latest && go mod tidy)
+          done
+          go list -m go.laravel.com
+
+      - name: Format
+        run: test -z "$(gofmt -l . | grep -v testdata)"
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test
+        run: go test ./...
