@@ -113,6 +113,14 @@ A join-row type, a struct with a `model:"join"` field, is not a model of its
 own. Tables are read from the database's current schema (the first schema on
 `search_path`). PostgreSQL only.
 
+An in-memory reply preview can also have an `ID`. When its inferred table
+is absent, `check` skips a plain struct whose fields all have JSON tags if
+other structs in the package reference it only through `db:"-"` fields.
+Methods, embedded fields, database or relationship tags, and use with the
+Laravel model API in the scanned package keep it in the check. If a type
+like this is queried only from another package, give it a `TableName()`
+method to ensure a missing table still fails CI.
+
 ## What counts as drift
 
 | Kind | Level |

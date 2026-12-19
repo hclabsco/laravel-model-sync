@@ -62,7 +62,9 @@ type loader struct {
 
 func (l loader) models(pkg *types.Package) []compare.Model {
 	var out []compare.Model
-	for _, obj := range declarationOrder(pkg, l.fset) {
+	decls := declarationOrder(pkg, l.fset)
+	ignored := l.ignoredFieldTypes(decls)
+	for _, obj := range decls {
 		named, ok := obj.Type().(*types.Named)
 		if !ok || !obj.Exported() {
 			continue
@@ -87,8 +89,9 @@ func (l loader) models(pkg *types.Package) []compare.Model {
 		pos := l.fset.Position(obj.Pos())
 		out = append(out, compare.Model{
 			Name: obj.Name(), Table: table, File: pos.Filename, Line: pos.Line,
-			Fields:          l.fields(st, 0),
-			SearchEmbedding: searchedByMeaning(named),
+			Fields:           l.fields(st, 0),
+			SearchEmbedding:  searchedByMeaning(named),
+			PreviewCandidate: ignored[named] && plainJSONStruct(named, st),
 		})
 	}
 
