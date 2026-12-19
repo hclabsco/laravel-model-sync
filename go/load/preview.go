@@ -7,22 +7,16 @@ import (
 
 // A db:"-" field can carry a response assembled in memory. A reference
 // through a mapped field or relationship overrides that hint.
-func (l loader) ignoredFieldTypes(decls []types.Object) map[types.Type]bool {
-	ignored := make(map[types.Type]bool)
+func (l loader) ignoredFieldTypes(decls []types.Object) map[*types.Named]bool {
+	ignored := make(map[*types.Named]bool)
 	for _, obj := range decls {
 		st, ok := obj.Type().Underlying().(*types.Struct)
 		if !ok {
 			continue
 		}
 		for i := range st.NumFields() {
-			t := st.Field(i).Type()
-			if s, ok := t.(*types.Slice); ok {
-				t = s.Elem()
-			}
-			if p, ok := t.(*types.Pointer); ok {
-				t = p.Elem()
-			}
-			if _, ok := t.(*types.Named); !ok || t == obj.Type() {
+			t := referencedType(st.Field(i).Type())
+			if t == nil || t == types.Unalias(obj.Type()) {
 				continue
 			}
 			tag := reflect.StructTag(st.Tag(i))
@@ -41,10 +35,23 @@ func (l loader) ignoredFieldTypes(decls []types.Object) map[types.Type]bool {
 			continue
 		}
 		for i := range inst.TypeArgs.Len() {
-			delete(ignored, inst.TypeArgs.At(i))
+			delete(ignored, referencedType(inst.TypeArgs.At(i)))
 		}
 	}
 	return ignored
+}
+
+// Resolve aliases at each layer so []*Alias and *Model share a key.
+func referencedType(t types.Type) *types.Named {
+	t = types.Unalias(t)
+	if s, ok := t.(*types.Slice); ok {
+		t = types.Unalias(s.Elem())
+	}
+	if p, ok := t.(*types.Pointer); ok {
+		t = types.Unalias(p.Elem())
+	}
+	named, _ := t.(*types.Named)
+	return named
 }
 
 func plainJSONStruct(named *types.Named, st *types.Struct) bool {

@@ -26,3 +26,25 @@ type Thread struct {
 func Channels() {
 	_ = model.Query[Channel]()
 }
+
+type Account struct {
+	ID int64 `json:"id"`
+}
+
+type Member = Account
+
+func Members() {
+	_ = model.Query[Member]()
+}
+
+type Label struct {
+	ID int64 `json:"id"`
+}
+
+type Tag = Label
+
+type Cached struct {
+	Account *Account `db:"-"`
+	Label   *Label   `db:"-"`
+	Tags    []*Tag   `model:"has_many"`
+}

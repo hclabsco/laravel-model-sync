@@ -41,7 +41,7 @@ func TestCheckStillReportsMissingTables(t *testing.T) {
 	a := messageApp(t, "preview.go", "persisted.go")
 	a.exec(t, "create table threads (id bigint primary key)")
 	code, out := a.run("check", "--dir", a.dir)
-	for _, table := range []string{"summaries", "authors", "topics", "channels"} {
+	for _, table := range []string{"summaries", "authors", "topics", "channels", "accounts", "labels"} {
 		if code != 1 || !strings.Contains(out, "reads table "+table+", which does not exist") {
 			t.Errorf("exit %d, want missing table %s\n%s", code, table, out)
 		}
