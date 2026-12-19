@@ -113,6 +113,17 @@ A join-row type, a struct with a `model:"join"` field, is not a model of its
 own. Tables are read from the database's current schema (the first schema on
 `search_path`). PostgreSQL only.
 
+An in-memory reply preview can also have an `ID`. When its inferred table
+is absent, `check` skips a plain struct whose fields all have JSON tags if
+other structs in the package reference it only through `db:"-"` fields.
+Methods, embedded fields, and database or relationship tags keep it in the
+check. Before skipping a candidate, the loader scans the application's
+buildable packages (`./...`). A mapped field, generic type argument such
+as `model.Query[T]`, or a value passed directly to a `reflect` function
+keeps the type in the check. If the scan fails, the missing table still
+produces an error. For uses outside the module or excluded by build tags,
+give the model a `TableName()` method to make it explicit.
+
 ## What counts as drift
 
 | Kind | Level |

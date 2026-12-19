@@ -9,6 +9,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 
 	"github.com/hclabsco/laravel-model-sync/go/compare"
 	"github.com/hclabsco/laravel-model-sync/go/internal/pgschema"
@@ -102,6 +103,10 @@ func check(ctx context.Context, args []string, env func(string) string, stdout, 
 		return 2
 	}
 
+	models = slices.DeleteFunc(models, func(m compare.Model) bool {
+		_, exists := tables[m.Table]
+		return m.PreviewCandidate && !exists
+	})
 	drifts := compare.Compare(models, tables)
 	relativize(drifts, o.dir)
 

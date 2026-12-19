@@ -12,6 +12,9 @@ type Model struct {
 	// SearchEmbedding is set when the model defines SearchEmbeddingDimensions:
 	// the database search engine then writes and reads its embedding column.
 	SearchEmbedding bool `json:"search_embedding,omitempty"`
+	// PreviewCandidate marks a plain JSON struct used as a db:"-" field.
+	// The CLI can disambiguate it once it knows which tables exist.
+	PreviewCandidate bool `json:"-"`
 }
 
 // searchEmbeddingColumn is the column the database search engine stores a
