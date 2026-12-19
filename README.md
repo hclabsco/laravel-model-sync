@@ -116,10 +116,11 @@ own. Tables are read from the database's current schema (the first schema on
 An in-memory reply preview can also have an `ID`. When its inferred table
 is absent, `check` skips a plain struct whose fields all have JSON tags if
 other structs in the package reference it only through `db:"-"` fields.
-Methods, embedded fields, database or relationship tags, and use with the
-Laravel model API in the scanned package keep it in the check. If a type
-like this is queried only from another package, give it a `TableName()`
-method to ensure a missing table still fails CI.
+Methods, embedded fields, and database or relationship tags keep it in the
+check. The loader also recognizes generic Laravel model calls and types
+passed directly to `model.FindAll` in the scanned package. If a query uses
+an indirect type or runs only in another package, give the model a
+`TableName()` method to ensure a missing table still fails CI.
 
 ## What counts as drift
 

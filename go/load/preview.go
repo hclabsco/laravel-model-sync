@@ -1,8 +1,11 @@
 package load
 
 import (
+	"go/ast"
 	"go/types"
 	"reflect"
+
+	"golang.org/x/tools/go/types/typeutil"
 )
 
 // A db:"-" field can carry a response assembled in memory. A reference
@@ -38,19 +41,38 @@ func (l loader) ignoredFieldTypes(decls []types.Object) map[*types.Named]bool {
 			delete(ignored, referencedType(inst.TypeArgs.At(i)))
 		}
 	}
+	// FindAll takes a reflect.Type instead of a generic type argument.
+	// Look for the model in expressions like TypeFor[T]() and TypeOf(T{}).
+	for expr := range l.info.Types {
+		call, ok := expr.(*ast.CallExpr)
+		if !ok || len(call.Args) != 3 {
+			continue
+		}
+		fn := typeutil.StaticCallee(l.info, call)
+		if fn == nil || fn.Name() != "FindAll" || fn.Pkg() == nil || fn.Pkg().Path() != "go.laravel.com/model" {
+			continue
+		}
+		for node := range ast.Preorder(call.Args[1]) {
+			if e, ok := node.(ast.Expr); ok {
+				delete(ignored, referencedType(l.info.TypeOf(e)))
+			}
+		}
+	}
 	return ignored
 }
 
-// Resolve aliases at each layer so []*Alias and *Model share a key.
+// Unwrap named collections and pointers, preserving the model's identity.
 func referencedType(t types.Type) *types.Named {
-	t = types.Unalias(t)
-	if s, ok := t.(*types.Slice); ok {
-		t = types.Unalias(s.Elem())
+	if t == nil {
+		return nil
 	}
-	if p, ok := t.(*types.Pointer); ok {
-		t = types.Unalias(p.Elem())
+	if s, ok := t.Underlying().(*types.Slice); ok {
+		t = s.Elem()
 	}
-	named, _ := t.(*types.Named)
+	if p, ok := t.Underlying().(*types.Pointer); ok {
+		t = p.Elem()
+	}
+	named, _ := types.Unalias(t).(*types.Named)
 	return named
 }
 
