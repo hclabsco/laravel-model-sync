@@ -10,6 +10,7 @@ import (
 	"go/types"
 	"reflect"
 	"strings"
+	"sync"
 
 	"go.laravel.com/db"
 	"golang.org/x/tools/go/packages"
@@ -45,10 +46,11 @@ func Models(dir, pattern string) ([]compare.Model, error) {
 		return nil, fmt.Errorf("load %s: %s (and %d more)", pattern, problems[0], len(problems)-1)
 	}
 
+	previews := sync.OnceValue(func() map[string]bool { return modulePreviews(cfg) })
 	var models []compare.Model
 	for _, pkg := range pkgs {
 		l := loader{fset: pkg.Fset, info: pkg.TypesInfo, files: pkg.Syntax}
-		models = append(models, l.models(pkg.Types)...)
+		models = append(models, l.models(pkg.Types, previews)...)
 	}
 
 	return models, nil
@@ -60,10 +62,11 @@ type loader struct {
 	files []*ast.File
 }
 
-func (l loader) models(pkg *types.Package) []compare.Model {
+func (l loader) models(pkg *types.Package, previews func() map[string]bool) []compare.Model {
 	var out []compare.Model
 	decls := declarationOrder(pkg, l.fset)
-	ignored := l.ignoredFieldTypes(decls)
+	ignored := make(map[string]bool)
+	recordFields(ignored, decls)
 	for _, obj := range decls {
 		named, ok := obj.Type().(*types.Named)
 		if !ok || !obj.Exported() {
@@ -91,7 +94,7 @@ func (l loader) models(pkg *types.Package) []compare.Model {
 			Name: obj.Name(), Table: table, File: pos.Filename, Line: pos.Line,
 			Fields:           l.fields(st, 0),
 			SearchEmbedding:  searchedByMeaning(named),
-			PreviewCandidate: ignored[named] && plainJSONStruct(named, st),
+			PreviewCandidate: ignored[named.String()] && plainJSONStruct(named, st) && previews()[named.String()],
 		})
 	}
 

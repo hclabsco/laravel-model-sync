@@ -41,9 +41,39 @@ func TestCheckStillReportsMissingTables(t *testing.T) {
 	a := messageApp(t, "preview.go", "persisted.go")
 	a.exec(t, "create table threads (id bigint primary key)")
 	code, out := a.run("check", "--dir", a.dir)
-	for _, table := range []string{"summaries", "authors", "topics", "channels", "accounts", "labels", "comments", "readers", "editors"} {
+	for _, table := range []string{"summaries", "authors", "topics", "channels", "accounts", "labels", "comments", "readers", "editors", "reviewers"} {
 		if code != 1 || !strings.Contains(out, "reads table "+table+", which does not exist") {
 			t.Errorf("exit %d, want missing table %s\n%s", code, table, out)
 		}
+	}
+}
+
+func TestCheckKeepsModelQueriedInHandlers(t *testing.T) {
+	t.Parallel()
+	a := messageApp(t, "preview.go")
+	const models = "package models\n" +
+		"type Customer struct { ID int64 `json:\"id\"` }\n" +
+		"type Order struct { ID int64; Customer *Customer `db:\"-\"` }\n"
+	const handlers = `package handlers
+
+import (
+	"app/models"
+	"go.laravel.com/model"
+)
+
+func Customers() {
+	_ = model.Query[models.Customer]()
+}
+`
+	if err := os.WriteFile(filepath.Join(a.dir, "models", "order.go"), []byte(models), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(a.dir, "handlers", "customers.go"), []byte(handlers), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	a.exec(t, "create table orders (id bigint primary key)")
+	code, out := a.run("check", "--dir", a.dir)
+	if code != 1 || !strings.Contains(out, "model Customer reads table customers, which does not exist") || strings.Contains(out, "message_reply_previews") {
+		t.Fatalf("exit %d, want only the missing customers table\n%s", code, out)
 	}
 }

@@ -68,15 +68,21 @@ type Editor struct {
 	ID int64 `json:"id"`
 }
 
+type Reviewer struct {
+	ID int64 `json:"id"`
+}
+
 type Post struct {
 	ID       int64
-	Cached   *Comment `db:"-"`
-	Comments Comments `model:"has_many"`
-	Reader   *Reader  `db:"-"`
-	Editor   *Editor  `db:"-"`
+	Cached   *Comment  `db:"-"`
+	Comments Comments  `model:"has_many"`
+	Reader   *Reader   `db:"-"`
+	Reviewer *Reviewer `db:"-"`
+	Editor   *Editor   `db:"-"`
 }
 
 func LoadPeople(ctx context.Context) {
 	_, _ = model.FindAll(ctx, reflect.TypeFor[Reader](), []any{1})
 	_, _ = model.FindAll(ctx, reflect.TypeOf(Editor{}), []any{2})
+	_, _ = model.FindAll(ctx, reflect.ValueOf(Reviewer{}).Type(), []any{3})
 }

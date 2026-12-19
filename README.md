@@ -117,10 +117,12 @@ An in-memory reply preview can also have an `ID`. When its inferred table
 is absent, `check` skips a plain struct whose fields all have JSON tags if
 other structs in the package reference it only through `db:"-"` fields.
 Methods, embedded fields, and database or relationship tags keep it in the
-check. The loader also recognizes generic Laravel model calls and types
-passed directly to `model.FindAll` in the scanned package. If a query uses
-an indirect type or runs only in another package, give the model a
-`TableName()` method to ensure a missing table still fails CI.
+check. Before skipping a candidate, the loader scans the application's
+buildable packages (`./...`). A mapped field, generic type argument such
+as `model.Query[T]`, or a value passed directly to a `reflect` function
+keeps the type in the check. If the scan fails, the missing table still
+produces an error. For uses outside the module or excluded by build tags,
+give the model a `TableName()` method to make it explicit.
 
 ## What counts as drift
 
