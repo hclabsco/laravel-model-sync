@@ -9,7 +9,7 @@ database, as `reliese/laravel` does for Eloquent.
 
 ![A new migration adds two columns to users; modelsync:check fails, modelsync:sync adds the fields, and modelsync:check passes](demo/demo.gif)
 
-PostgreSQL only for now. Tested with `go.laravel.com` v0.3.0, and every night
+PostgreSQL only for now. Tested with `go.laravel.com` v0.7.0, and every night
 against the newest release. Laravel Rust support comes later, on the same
 conformance vectors in `conformance/`.
 
